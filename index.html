@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <title>ピウミシャニカ | Creative Profile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --secondary: #6366f1;
+      --accent: #f59e0b;
+      --bg: #f4f7fb;
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-solid: #ffffff;
+      --text: #0f172a;
+      --text-sub: #475569;
+      --border: rgba(148, 163, 184, 0.25);
+      --soft-teal: #f0fdfa;
+      --soft-indigo: #eef2ff;
+      --soft-amber: #fffbeb;
+      --shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
+      --shadow-hover: 0 18px 36px -12px rgba(13, 148, 136, 0.18);
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.8;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    }
+
+    /* 背景のやわらかいクリエイティブ装飾 */
+    .bg-blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      z-index: -1;
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .blob-1 {
+      width: 420px;
+      height: 420px;
+      background: #99f6e4;
+      top: -120px;
+      left: -100px;
+    }
+
+    .blob-2 {
+      width: 380px;
+      height: 380px;
+      background: #c7d2fe;
+      bottom: -100px;
+      right: -80px;
+    }
+
+    /* レイアウト全体（PCは2カラム・スマホは1カラム） */
+    .page-layout {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 1.25rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    /* 左サイドバー（PCでは固定表示・スマホでは上部のヒーローカード） */
+    .sidebar {
+      background: var(--surface-solid);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .sidebar-cover {
+      height: 116px;
+      background: linear-gradient(135deg, #0f766e 0%, #14b8a6 55%, #6366f1 100%);
+      position: relative;
+      padding: 1rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.35);
+    }
+
+    .sidebar-body {
+      padding: 0 1.5rem 1.75rem;
+      text-align: center;
+    }
+
+    .avatar {
+      width: 104px;
+      height: 104px;
+      margin: -52px auto 1rem;
+      border-radius: 28px;
+      background: linear-gradient(135deg, #f0fdfa, #eef2ff);
+      border: 4px solid #ffffff;
+      box-shadow: 0 10px 24px rgba(15, 118, 110, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-name {
+      font-size: 1.65rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      line-height: 1.3;
+    }
+
+    .profile-en {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.06em;
+      margin-top: 0.2rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .meta-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      text-align: left;
+      margin-bottom: 1.25rem;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--bg);
+      padding: 0.7rem 0.95rem;
+      border-radius: 14px;
+      font-size: 0.92rem;
+    }
+
+    .meta-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #ffffff;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+
+    .meta-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .meta-label {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-sub);
+      line-height: 1.2;
+    }
+
+    .meta-value {
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    /* PC用サイドナビゲーション */
+    .desktop-nav {
+      display: none;
+      flex-direction: column;
+      gap: 0.35rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .desktop-nav a {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--text-sub);
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 0.65rem 0.95rem;
+      border-radius: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .desktop-nav a:hover,
+    .desktop-nav a.active {
+      background: var(--soft-teal);
+      color: var(--primary-dark);
+      transform: translateX(4px);
+    }
+
+    .desktop-nav svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* 右メインエリア（ベントーグリッド） */
+    .bento-main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 1.65rem;
+      box-shadow: var(--shadow);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      scroll-margin-top: 24px;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .card-badge-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-badge-icon.teal {
+      background: var(--soft-teal);
+      color: var(--primary);
+    }
+
+    .card-badge-icon.indigo {
+      background: var(--soft-indigo);
+      color: var(--secondary);
+    }
+
+    .card-badge-icon.amber {
+      background: var(--soft-amber);
+      color: #d97706;
+    }
+
+    .card-badge-icon svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    .card-title-group h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .card-title-group span {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* 自己PR（クリエイティブなハイライトカード） */
+    .pr-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 100%);
+      border: 1px solid rgba(13, 148, 136, 0.22);
+    }
+
+    .pr-quote {
+      font-size: 1.02rem;
+      line-height: 1.95;
+      color: var(--text);
+      margin-bottom: 1.15rem;
+    }
+
+    .highlight-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .hl-chip {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid rgba(13, 148, 136, 0.25);
+      color: var(--primary-dark);
+    }
+
+    /* 経歴カード（学歴・アルバイト歴） */
+    .career-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .career-box {
+      background: var(--bg);
+      border-radius: 16px;
+      padding: 1.2rem;
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .career-box::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--primary);
+    }
+
+    .career-box.work::before {
+      background: var(--secondary);
+    }
+
+    .career-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.18rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.55rem;
+      background: var(--soft-teal);
+      color: var(--primary-dark);
+    }
+
+    .career-box.work .career-tag {
+      background: var(--soft-indigo);
+      color: var(--secondary);
+    }
+
+    .career-box h3 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+
+    .career-box p {
+      font-size: 0.9rem;
+      color: var(--text-sub);
+    }
+
+    /* スキル（見やすい2カテゴリ＋アイコン） */
+    .skills-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.15rem;
+    }
+
+    .skill-panel {
+      background: var(--bg);
+      border-radius: 16px;
+      padding: 1.15rem;
+      border: 1px solid var(--border);
+    }
+
+    .skill-panel-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .skill-panel.lang .skill-panel-title {
+      color: var(--secondary);
+    }
+
+    .skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      list-style: none;
+    }
+
+    .skill-tag {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.9rem;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.03);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .skill-tag:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+
+    .skill-panel.lang .skill-tag:hover {
+      border-color: var(--secondary);
+    }
+
+    /* 趣味（3枚ビジュアルカード） */
+    .hobby-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.85rem;
+      list-style: none;
+    }
+
+    .hobby-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.2rem 0.75rem;
+      text-align: center;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .hobby-card:hover {
+      transform: translateY(-4px);
+      background: #ffffff;
+      border-color: #fcd34d;
+    }
+
+    .hobby-emoji {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 0.65rem;
+      border-radius: 16px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    .hobby-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 0.82rem;
+      padding: 0.5rem 0;
+    }
+
+    /* スマホ用 下部固定タブバー */
+    .mobile-tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 0.45rem 0.5rem calc(0.45rem + env(safe-area-inset-bottom));
+      z-index: 200;
+    }
+
+    .mobile-tabbar ul {
+      max-width: 520px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      list-style: none;
+    }
+
+    .mobile-tabbar a {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+      text-decoration: none;
+      color: var(--text-sub);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.35rem 0.2rem;
+      border-radius: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .mobile-tabbar a.active {
+      color: var(--primary-dark);
+      background: var(--soft-teal);
+    }
+
+    .mobile-tabbar svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    /* スクロール時のふわっと表示アニメーション */
+    .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* タブレット（640px以上） */
+    @media (min-width: 640px) {
+      .career-grid,
+      .skills-layout {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* パソコン（920px以上：左固定サイドバー＋右ベントーグリッド） */
+    @media (min-width: 920px) {
+      body {
+        padding-bottom: 2.5rem;
+      }
+
+      .page-layout {
+        padding: 2.5rem 2rem;
+        grid-template-columns: 320px 1fr;
+        gap: 2rem;
+      }
+
+      .sidebar {
+        position: sticky;
+        top: 2rem;
+      }
+
+      .desktop-nav {
+        display: flex;
+      }
+
+      .mobile-tabbar {
+        display: none;
+      }
+
+      .card {
+        padding: 2rem;
+      }
+    }
+
+    /* 印刷・PDF保存時 */
+    @media print {
+      .bg-blob, .mobile-tabbar, .desktop-nav { display: none !important; }
+      body { background: #ffffff; padding: 0; }
+      .page-layout { display: block; padding: 0; }
+      .sidebar, .card { box-shadow: none; margin-bottom: 1rem; break-inside: avoid; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 背景の柔らかいグラデーション装飾 -->
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+
+  <div class="page-layout">
+
+    <!-- 左サイドバー（プロフィール概要） -->
+    <aside class="sidebar">
+      <div class="sidebar-cover">
+        <span class="status-pill"><span class="status-dot"></span>PROFILE</span>
+      </div>
+      <div class="sidebar-body">
+        <div class="avatar">
+          <!-- 写真を入れたい場合は下のコメントを外して画像ファイル名を指定してください -->
+          <!-- <img src="photo.jpg" alt="ピウミシャニカ"> -->
+          <span>PS</span>
+        </div>
+        <h1 class="profile-name">ピウミシャニカ</h1>
+        <p class="profile-en">Piumi Shanika</p>
+
+        <div class="meta-list">
+          <div class="meta-row">
+            <div class="meta-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </div>
+            <div>
+              <span class="meta-label">出身国 / Country</span>
+              <span class="meta-value">スリランカ</span>
+            </div>
+          </div>
+
+          <div class="meta-row">
+            <div class="meta-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            </div>
+            <div>
+              <span class="meta-label">学歴 / School</span>
+              <span class="meta-value">東京豊島IT医療福祉専門学校</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- パソコン表示用ナビゲーション -->
+        <nav class="desktop-nav" aria-label="セクション移動">
+          <a href="#pr" class="nav-link active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            自己PR
+          </a>
+          <a href="#career" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            学歴・アルバイト歴
+          </a>
+          <a href="#skills" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+            スキル
+          </a>
+          <a href="#hobbies" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            趣味
+          </a>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- 右メインコンテンツ -->
+    <main class="bento-main">
+
+      <!-- 自己PR -->
+      <section class="card pr-card reveal" id="pr">
+        <div class="card-header">
+          <div class="card-badge-icon teal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div class="card-title-group">
+            <h2>自己PR</h2>
+            <span>Self-PR</span>
+          </div>
+        </div>
+        <p class="pr-quote">
+          私は責任感があり、新しいことを学ぶのが好きです。特にパソコンやAIに興味があります。何事にも一生懸命取り組み、最後まであきらめずに頑張ります。これからも日本語とパソコンのスキルを高めていきたいです。
+        </p>
+        <div class="highlight-chips">
+          <span class="hl-chip"># 責任感</span>
+          <span class="hl-chip"># パソコン・AIに興味</span>
+          <span class="hl-chip"># 継続力・成長意欲</span>
+        </div>
+      </section>
+
+      <!-- 学歴・アルバイト歴 -->
+      <section class="card reveal" id="career">
+        <div class="card-header">
+          <div class="card-badge-icon indigo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          </div>
+          <div class="card-title-group">
+            <h2>学歴・アルバイト歴</h2>
+            <span>Education &amp; Experience</span>
+          </div>
+        </div>
+        <div class="career-grid">
+          <div class="career-box">
+            <span class="career-tag">学歴</span>
+            <h3>東京豊島IT医療福祉専門学校</h3>
+            <p>IT・医療・福祉の専門知識と実践的なパソコンスキルを学んでいます。</p>
+          </div>
+          <div class="career-box work">
+            <span class="career-tag">アルバイト歴</span>
+            <h3>すき家</h3>
+            <p>接客や店舗業務を通じて、丁寧な対応力とチームワークを培っています。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- スキル -->
+      <section class="card reveal" id="skills">
+        <div class="card-header">
+          <div class="card-badge-icon teal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          </div>
+          <div class="card-title-group">
+            <h2>スキル</h2>
+            <span>Skills</span>
+          </div>
+        </div>
+        <div class="skills-layout">
+          <div class="skill-panel">
+            <div class="skill-panel-title">💻 パソコン・ITスキル</div>
+            <ul class="skill-tags">
+              <li class="skill-tag">パソコンの基本操作</li>
+              <li class="skill-tag">Microsoft Word</li>
+              <li class="skill-tag">Microsoft Excel</li>
+              <li class="skill-tag">Microsoft PowerPoint</li>
+              <li class="skill-tag">タイピング</li>
+            </ul>
+          </div>
+          <div class="skill-panel lang">
+            <div class="skill-panel-title">💬 語学・コミュニケーション</div>
+            <ul class="skill-tags">
+              <li class="skill-tag">日本語能力</li>
+              <li class="skill-tag">英語能力</li>
+              <li class="skill-tag">コミュニケーション能力</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 趣味 -->
+      <section class="card reveal" id="hobbies">
+        <div class="card-header">
+          <div class="card-badge-icon amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </div>
+          <div class="card-title-group">
+            <h2>趣味</h2>
+            <span>Hobbies</span>
+          </div>
+        </div>
+        <ul class="hobby-grid">
+          <li class="hobby-card">
+            <div class="hobby-emoji">🎵</div>
+            <div class="hobby-name">音楽を聴くこと</div>
+          </li>
+          <li class="hobby-card">
+            <div class="hobby-emoji">✈️</div>
+            <div class="hobby-name">旅行</div>
+          </li>
+          <li class="hobby-card">
+            <div class="hobby-emoji">📚</div>
+            <div class="hobby-name">新しいことを学ぶこと</div>
+          </li>
+        </ul>
+      </section>
+
+      <footer>
+        &copy; 2026 Piumi Shanika
+      </footer>
+    </main>
+
+  </div>
+
+  <!-- スマホ表示用 下部固定メニュー -->
+  <nav class="mobile-tabbar" aria-label="モバイルメニュー">
+    <ul>
+      <li>
+        <a href="#pr" class="nav-link active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>自己PR</span>
+        </a>
+      </li>
+      <li>
+        <a href="#career" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          <span>経歴</span>
+        </a>
+      </li>
+      <li>
+        <a href="#skills" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          <span>スキル</span>
+        </a>
+      </li>
+      <li>
+        <a href="#hobbies" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span>趣味</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <script>
+    // ふわっと表示するスクロールアニメーション
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // スクロール位置に合わせてナビゲーションを自動ハイライト
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.nav-link');
+
+    window.addEventListener('scroll', () => {
+      let current = 'pr';
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 180) {
+          current = sec.getAttribute('id');
+        }
+      });
+      navLinks.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+      });
+    }, { passive: true });
+  </script>
+
+</body>
+</html>
