@@ -1,0 +1,2174 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="bright">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BYTEBUDDY — Easy Computer Skills for Everyone</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & ACCESSIBLE READING THEMES (ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= */
+    :root {
+      --base-font: 16px;
+      --bg: #FFFBF5;
+      --bg-soft: #F3ECE0;
+      --card: #FFFFFF;
+      --ink: #0F172A;
+      --muted: #475569;
+      --border: #0F172A;
+      --gold: #FACC15;
+      --gold-ink: #0F172A;
+      --success: #15803D;
+      --success-bg: #DCFCE7;
+      --danger: #B91C1C;
+      --danger-bg: #FEE2E2;
+      --accent: #2563EB;
+      --accent-soft: #EFF6FF;
+      --shadow: 4px 4px 0 #0F172A;
+      --shadow-sm: 2px 2px 0 #0F172A;
+      --shadow-lg: 6px 6px 0 #0F172A;
+      --font-sans: system-ui, -apple-system, 'Segoe UI', 'Roboto', 'Iskoola Pota', 'Noto Sans Sinhala', 'Nirmala UI', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Noto Sans Tamil', 'Noto Sans Devanagari', 'Tahoma', 'PingFang SC', 'Microsoft YaHei', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html[data-theme="paper"] {
+      --bg: #F5EBD8;
+      --bg-soft: #E9DCC4;
+      --card: #FCF7ED;
+      --ink: #272017;
+      --muted: #5C4E3C;
+      --border: #3E3324;
+      --shadow: 4px 4px 0 #3E3324;
+      --shadow-sm: 2px 2px 0 #3E3324;
+      --shadow-lg: 6px 6px 0 #3E3324;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0B1120;
+      --bg-soft: #1E293B;
+      --card: #131C31;
+      --ink: #F8FAFC;
+      --muted: #CBD5E1;
+      --border: #64748B;
+      --success-bg: #064E3B;
+      --success: #6EE7B7;
+      --danger-bg: #7F1D1D;
+      --danger: #FCA5A5;
+      --shadow: 4px 4px 0 #020617;
+      --shadow-sm: 2px 2px 0 #020617;
+      --shadow-lg: 6px 6px 0 #020617;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: var(--base-font); scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
+    }
+    code, pre, .mono { font-family: var(--font-mono); direction: ltr; unicode-bidi: isolate; }
+    .container { width: 100%; max-width: 1220px; margin: 0 auto; padding: 0 16px; }
+    .min-touch { min-height: 44px; }
+
+    /* =========================================================================
+       2. STICKY ACCESSIBILITY & 12-LANGUAGE HEADER
+       ========================================================================= */
+    .site-header {
+      position: sticky; top: 0; z-index: 60;
+      background: var(--bg); border-bottom: 2.5px solid var(--border);
+    }
+    .header-inner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 10px 0;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--gold));
+      border: 2.5px solid var(--border); box-shadow: var(--shadow-sm);
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .brand-name { font-size: 1.15rem; font-weight: 800; line-height: 1.1; }
+    .brand-sub { font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+
+    .header-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 40px; padding: 6px 12px; border-radius: 999px;
+      border: 2px solid var(--border); background: var(--card); color: var(--ink);
+      font-size: 0.78rem; font-weight: 800; box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease;
+    }
+    .pill-btn:hover { transform: translateY(-1px); }
+    .pill-btn.star-pill { background: var(--gold); color: var(--gold-ink); }
+    .pill-btn.cheat-pill { background: #CCFBF1; color: #0F172A; }
+
+    .seg-group {
+      display: inline-flex; align-items: center; gap: 2px; padding: 3px;
+      border-radius: 999px; border: 2px solid var(--border); background: var(--bg-soft);
+      box-shadow: var(--shadow-sm);
+    }
+    .seg-btn {
+      min-height: 32px; padding: 4px 9px; border: none; border-radius: 999px;
+      background: transparent; font-size: 0.74rem; font-weight: 800; color: var(--ink);
+    }
+    .seg-btn.active { background: var(--ink); color: var(--bg); }
+
+    .lang-wrap { position: relative; }
+    .lang-dropdown {
+      position: absolute; top: calc(100% + 8px); right: 0; width: 280px;
+      background: var(--card); border: 2.5px solid var(--border);
+      border-radius: 18px; box-shadow: var(--shadow-lg); padding: 8px;
+      display: none; grid-template-columns: repeat(2, 1fr); gap: 4px; z-index: 95;
+    }
+    html[dir="rtl"] .lang-dropdown { right: auto; left: 0; }
+    .lang-dropdown.open { display: grid; }
+    .lang-opt {
+      display: flex; flex-direction: column; align-items: flex-start;
+      padding: 8px 10px; border: none; border-radius: 10px;
+      background: transparent; text-align: start; font-size: 0.78rem; font-weight: 800; color: var(--ink);
+    }
+    .lang-opt small { font-size: 0.65rem; font-weight: 600; color: var(--muted); }
+    .lang-opt:hover { background: var(--bg-soft); }
+    .lang-opt.active { background: var(--ink); color: var(--bg); }
+    .lang-opt.active small { color: var(--bg-soft); }
+
+    /* =========================================================================
+       3. HERO, 5 BASICS STRIP & PERSONA SELECTOR
+       ========================================================================= */
+    .hero { padding: 18px 0 12px; }
+    .hero-card {
+      padding: 20px; border-radius: 24px; border: 2.5px solid var(--border);
+      background: linear-gradient(125deg, var(--card) 0%, var(--accent-soft) 100%);
+      box-shadow: var(--shadow);
+    }
+    html[data-theme="dark"] .hero-card { background: linear-gradient(125deg, #131C31 0%, #1E293B 100%); }
+    .hero-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px;
+      border-radius: 999px; border: 1.5px solid var(--border);
+      background: var(--card); color: var(--ink); font-size: 0.72rem; font-weight: 800;
+    }
+    .hero h1 { font-size: clamp(1.32rem, 2.7vw, 1.9rem); font-weight: 800; line-height: 1.2; margin-bottom: 6px; }
+    .hero p { font-size: 0.94rem; color: var(--muted); font-weight: 600; }
+
+    .basics-strip { margin-top: 16px; padding-top: 14px; border-top: 2px dashed var(--border); }
+    .basics-title { font-size: 0.85rem; font-weight: 800; margin-bottom: 10px; }
+    .basics-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .basic-btn {
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;
+      min-height: 82px; padding: 10px 8px; border-radius: 16px;
+      border: 2px solid var(--border); background: var(--card); color: var(--ink);
+      box-shadow: var(--shadow-sm); font-size: 0.76rem; font-weight: 800;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .basic-btn:hover { transform: translateY(-2px); background: var(--gold); color: var(--gold-ink); }
+    .basic-feedback {
+      margin-top: 10px; padding: 10px 14px; border-radius: 14px;
+      border: 2px solid var(--border); background: #FEF9C3; color: #0F172A;
+      font-size: 0.86rem; font-weight: 700; display: none;
+    }
+    .basic-feedback.show { display: block; }
+
+    .persona-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 12px; }
+    .persona-label { font-size: 0.82rem; font-weight: 800; color: var(--muted); }
+    .persona-pill {
+      min-height: 40px; padding: 6px 14px; border-radius: 999px;
+      border: 2px solid var(--border); background: var(--card); color: var(--ink);
+      font-size: 0.8rem; font-weight: 800; box-shadow: var(--shadow-sm);
+    }
+    .persona-pill.active { background: var(--ink); color: var(--bg); }
+
+    /* =========================================================================
+       4. SIX BIG COLOR-CODED SKILL TABS ("CORE OFFICE" BADGE ON WORD/EXCEL/PPT)
+       ========================================================================= */
+    .skills-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 18px; }
+    .skill-tab {
+      position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+      min-height: 82px; padding: 12px; border-radius: 18px;
+      border: 2.5px solid var(--border); background: var(--card); color: var(--ink);
+      box-shadow: var(--shadow-sm); text-align: start; transition: transform 0.14s ease;
+    }
+    .skill-tab:hover { transform: translateY(-2px); }
+    .skill-tab.active { color: #FFFFFF; box-shadow: var(--shadow); transform: translateY(-2px); }
+    .skill-tab .s-emoji { font-size: 1.4rem; line-height: 1; }
+    .skill-tab .s-name { font-size: 0.84rem; font-weight: 800; line-height: 1.15; }
+    .skill-tab .s-sub { font-size: 0.68rem; font-weight: 600; opacity: 0.86; line-height: 1.2; }
+    .office-tag {
+      display: inline-block; padding: 1px 6px; border-radius: 999px;
+      font-size: 0.6rem; font-weight: 800; text-transform: uppercase;
+      background: #FEF08A; color: #0F172A; border: 1px solid #0F172A;
+    }
+    .skill-tab .s-check {
+      position: absolute; top: -8px; right: -8px; width: 24px; height: 24px;
+      border-radius: 50%; background: var(--gold); color: var(--gold-ink);
+      border: 2px solid var(--border); font-size: 0.78rem; font-weight: 900;
+      display: grid; place-items: center;
+    }
+    html[dir="rtl"] .skill-tab .s-check { right: auto; left: -8px; }
+
+    /* =========================================================================
+       5. PANELS, ANALOGY, DICTIONARY & 3-STEP MINI-LESSON SWITCHER
+       ========================================================================= */
+    .panel {
+      background: var(--card); border: 2.5px solid var(--border);
+      border-radius: 24px; padding: 20px; margin-bottom: 20px; box-shadow: var(--shadow);
+    }
+    .panel-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .eyebrow {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      border: 2px solid var(--border); background: var(--gold); color: var(--gold-ink);
+      font-size: 0.72rem; font-weight: 800; margin-bottom: 5px;
+    }
+    .panel-title { font-size: clamp(1.15rem, 2.2vw, 1.45rem); font-weight: 800; }
+    .panel-sub { font-size: 0.86rem; color: var(--muted); font-weight: 600; }
+
+    .analogy-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px; }
+    .info-box { padding: 14px 16px; border-radius: 16px; border: 2px solid var(--border); background: var(--bg); }
+    .info-box h3 { font-size: 0.92rem; font-weight: 800; margin-bottom: 4px; }
+    .info-box p { font-size: 0.88rem; font-weight: 600; color: var(--ink); }
+    .info-box.analogy { background: #FEF9C3; color: #0F172A; }
+    .info-box.persona { background: #E0F2FE; color: #0F172A; }
+    html[data-theme="dark"] .info-box.analogy h3,
+    html[data-theme="dark"] .info-box.analogy p,
+    html[data-theme="dark"] .info-box.persona h3,
+    html[data-theme="dark"] .info-box.persona p { color: #0F172A; }
+
+    .dict-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+    .dict-chip {
+      min-height: 38px; padding: 6px 12px; border-radius: 999px;
+      border: 2px solid var(--border); background: var(--bg-soft); color: var(--ink);
+      font-size: 0.8rem; font-weight: 800;
+    }
+    .dict-chip.active { background: var(--accent); color: #FFFFFF; }
+    .dict-meaning {
+      margin-top: 10px; padding: 10px 14px; border-radius: 12px;
+      border: 2px solid var(--border); background: var(--bg);
+      font-size: 0.88rem; font-weight: 700;
+    }
+
+    /* 3-Step Mini-Lesson Switcher */
+    .lesson-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .lesson-pill {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+      min-height: 62px; padding: 10px 14px; border-radius: 16px;
+      border: 2.5px solid var(--border); background: var(--bg-soft); color: var(--ink);
+      text-align: start; font-weight: 800; box-shadow: var(--shadow-sm);
+    }
+    .lesson-pill small { font-size: 0.68rem; text-transform: uppercase; opacity: 0.78; }
+    .lesson-pill.active { background: var(--accent); color: #FFFFFF; box-shadow: var(--shadow); }
+    .task-strip {
+      padding: 12px 14px; border-radius: 14px; border: 2px solid var(--border);
+      background: var(--bg); display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    }
+    .task-item {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+      border-radius: 999px; border: 1.5px solid var(--border); background: var(--card);
+      font-size: 0.8rem; font-weight: 700; color: var(--ink);
+    }
+    .task-item.done { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+
+    /* =========================================================================
+       6. CRYSTAL-CLEAR 16:9 BUILT-IN CINEMA TUTORIAL PLAYER
+       ========================================================================= */
+    .cinema-shell {
+      border: 3px solid var(--border); border-radius: 20px; overflow: hidden;
+      background: #0F172A; box-shadow: var(--shadow-lg);
+    }
+    .cinema-chrome {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 16px; background: #0F172A; color: #F8FAFC;
+      border-bottom: 2px solid #334155; font-size: 0.88rem; font-weight: 800;
+    }
+    .traffic-dots { display: inline-flex; align-items: center; gap: 6px; }
+    .t-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+    .step-status-badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px;
+      border-radius: 999px; background: #1E293B; color: #E2E8F0;
+      border: 1.5px solid #475569; font-size: 0.72rem; font-weight: 800;
+    }
+    .expand-btn {
+      min-height: 36px; padding: 4px 12px; border-radius: 999px;
+      border: 1.5px solid #94A3B8; background: #1E293B; color: #F8FAFC;
+      font-size: 0.75rem; font-weight: 800;
+    }
+    .expand-btn:hover { background: var(--gold); color: #0F172A; border-color: var(--gold); }
+
+    .cinema-stage {
+      position: relative; min-height: 380px; padding: 20px 16px;
+      background: radial-gradient(circle at 15% 15%, #F1F5F9 0%, #CBD5E1 100%);
+      display: flex; align-items: center; justify-content: center; overflow: hidden; color: #0F172A;
+    }
+    .app-window {
+      position: relative; width: 100%; max-width: 900px;
+      background: #FFFFFF; color: #0F172A; border: 3px solid #0F172A;
+      border-radius: 18px; overflow: hidden; box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
+    }
+    .app-ribbon {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      padding: 10px 16px; background: #F8FAFC; border-bottom: 2px solid #CBD5E1;
+    }
+    .app-tool {
+      display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px;
+      border-radius: 10px; border: 2px solid #94A3B8; background: #FFFFFF;
+      font-size: 0.9rem; font-weight: 800; color: #0F172A; transition: all 0.25s ease;
+    }
+    .app-workspace { padding: 20px; min-height: 220px; display: flex; flex-direction: column; justify-content: center; gap: 12px; font-size: 1.05rem; }
+    .state-pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px;
+      border-radius: 8px; font-size: 0.74rem; font-weight: 800; border: 2px solid #0F172A;
+      margin-inline-start: auto;
+    }
+    .state-before { background: #E2E8F0; color: #1E293B; }
+    .state-after { background: #DCFCE7; color: #14532D; border-color: #15803D; }
+
+    .focus-dim { opacity: 0.42; }
+    .focus-ring {
+      position: relative; z-index: 10; opacity: 1 !important;
+      background: #FEF08A !important; color: #0F172A !important;
+      border: 3px solid #0F172A !important;
+      box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.65) !important;
+      transform: scale(1.02);
+    }
+    .keycap-hud {
+      position: absolute; top: 14px; right: 16px; z-index: 26;
+      display: none; align-items: center; gap: 8px;
+      background: #0F172A; color: #F8FAFC; border: 2px solid #475569;
+      border-radius: 12px; padding: 6px 12px;
+    }
+    html[dir="rtl"] .keycap-hud { right: auto; left: 16px; }
+    .keycap-hud.show { display: inline-flex; }
+    .keycap {
+      padding: 3px 10px; border-radius: 7px; background: #FFFFFF; color: #0F172A;
+      border: 2px solid #0F172A; border-bottom-width: 4px; font-family: var(--font-mono); font-size: 0.88rem; font-weight: 800;
+    }
+    .guide-cursor {
+      position: absolute; z-index: 30; pointer-events: none;
+      display: flex; align-items: flex-start; gap: 8px;
+      transition: left 0.6s cubic-bezier(0.22, 1, 0.36, 1), top 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translate(-12%, -12%);
+    }
+    .cursor-svg { width: 32px; height: 32px; filter: drop-shadow(2px 3px 0 #0F172A); }
+    .cursor-ripple {
+      position: absolute; left: -8px; top: -8px; width: 42px; height: 42px;
+      border-radius: 50%; border: 4px solid #EF4444; animation: ripple 1.2s ease-out infinite;
+    }
+    @keyframes ripple { 0% { transform: scale(0.6); opacity: 1; } 100% { transform: scale(1.8); opacity: 0; } }
+    .cursor-label {
+      background: #0F172A; color: var(--gold); border: 2px solid var(--gold);
+      border-radius: 999px; padding: 4px 11px; font-size: 0.8rem; font-weight: 800; white-space: nowrap;
+    }
+    .cc-box {
+      padding: 14px 18px; background: #020617; color: #F8FAFC;
+      border-top: 2px solid #334155; display: grid; gap: 5px; font-size: 0.94rem; font-weight: 700;
+    }
+    .cc-line strong { color: var(--gold); }
+    .chapter-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+    .chapter-btn {
+      min-height: 44px; padding: 8px 12px; border-radius: 12px;
+      border: 2px solid var(--border); background: var(--bg-soft); color: var(--ink);
+      font-size: 0.8rem; font-weight: 800; text-align: start;
+    }
+    .chapter-btn.active { background: var(--accent); color: #FFFFFF; box-shadow: var(--shadow-sm); }
+    .controls-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
+    .ctrl-group { display: flex; flex-wrap: wrap; gap: 7px; }
+    .ctrl-btn {
+      min-height: 42px; padding: 7px 13px; border-radius: 12px;
+      border: 2px solid var(--border); background: var(--bg); color: var(--ink);
+      font-size: 0.8rem; font-weight: 800; box-shadow: var(--shadow-sm);
+    }
+    .ctrl-btn.primary { background: var(--accent); color: #FFFFFF; }
+    .ctrl-btn.active-opt { background: var(--gold); color: var(--gold-ink); }
+    .ctrl-btn.voice-on { background: #22C55E; color: #052E16; }
+
+    /* Theater Fullscreen Overlay */
+    .theater-overlay {
+      position: fixed; inset: 0; z-index: 120; background: rgba(2, 6, 23, 0.95);
+      display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px;
+    }
+    .theater-overlay.open { display: flex; }
+    .theater-inner { width: 100%; max-width: 1100px; }
+    .theater-top { display: flex; align-items: center; justify-content: space-between; color: #FFFFFF; margin-bottom: 10px; font-weight: 800; }
+    .theater-inner .chapter-btn { background: #1E293B; color: #F8FAFC; border-color: #475569; }
+    .theater-inner .chapter-btn.active { background: var(--gold); color: #0F172A; }
+    .theater-inner .ctrl-btn { background: #1E293B; color: #F8FAFC; border-color: #64748B; }
+
+    /* =========================================================================
+       7. SIMPLIFIED INTERACTIVE OFFICE LABS (WORD / EXCEL / POWERPOINT / ETC.)
+       ========================================================================= */
+    .lab-frame {
+      border: 3px solid var(--border); border-radius: 20px; overflow: hidden;
+      background: var(--bg-soft); box-shadow: var(--shadow);
+    }
+    .lab-ribbon {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding: 10px 12px; background: var(--card); border-bottom: 2px solid var(--border);
+    }
+    .tool-chip {
+      min-height: 38px; padding: 6px 10px; border-radius: 10px;
+      border: 2px solid var(--border); background: var(--bg-soft); color: var(--ink);
+      font-size: 0.78rem; font-weight: 800;
+    }
+    .tool-chip:hover { background: var(--gold); color: var(--gold-ink); }
+    .tool-chip.on { background: var(--accent); color: #FFFFFF; }
+    .swatch { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border); }
+    .mini-input {
+      width: 100%; min-height: 40px; padding: 7px 10px; border-radius: 10px;
+      border: 2px solid var(--border); font-size: 0.88rem; font-weight: 700;
+      background: var(--card); color: var(--ink);
+    }
+
+    /* WORD PAPER DESK */
+    .word-desk { padding: 18px; background: #E2E8F0; display: flex; justify-content: center; }
+    html[data-theme="dark"] .word-desk { background: #1E293B; }
+    .word-paper {
+      width: 100%; max-width: 780px; min-height: 230px; padding: 22px 26px;
+      background: #FFFFFF; color: #0F172A; border: 2px solid #0F172A;
+      border-radius: 10px; box-shadow: 0 10px 24px rgba(15,23,42,0.14);
+      outline: none; line-height: 1.6;
+    }
+    .word-status {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+      padding: 8px 14px; background: var(--card); border-top: 2px solid var(--border);
+      font-size: 0.78rem; font-weight: 800; color: var(--muted);
+    }
+
+    /* EXCEL GRID + LIVE CHART */
+    .excel-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      padding: 8px 12px; background: var(--card); border-bottom: 2px solid var(--border);
+    }
+    .name-box {
+      padding: 5px 12px; border-radius: 8px; border: 2px solid var(--border);
+      background: #DCFCE7; color: #14532D; font-family: var(--font-mono); font-weight: 800;
+    }
+    .fx-bar {
+      flex: 1; min-width: 180px; padding: 5px 12px; border-radius: 8px;
+      border: 2px solid var(--border); background: var(--bg); font-family: var(--font-mono); font-weight: 800;
+    }
+    .explain-banner {
+      padding: 9px 14px; background: #FEF9C3; color: #0F172A;
+      border-bottom: 2px solid var(--border); font-size: 0.85rem; font-weight: 800;
+    }
+    .excel-split { display: grid; grid-template-columns: 1.45fr 1fr; gap: 14px; padding: 14px; }
+    .xl-table { width: 100%; border-collapse: collapse; background: #FFFFFF; color: #0F172A; }
+    .xl-table th, .xl-table td { border: 1.5px solid #94A3B8; padding: 4px; font-size: 0.84rem; }
+    .xl-table th { background: #F1F5F9; font-weight: 800; text-align: center; }
+    .xl-table th.hi { background: #BBF7D0; color: #14532D; }
+    .xl-cell {
+      width: 100%; border: none; background: transparent; padding: 5px 6px;
+      font-size: 0.84rem; font-weight: 700; color: #0F172A; outline: none;
+    }
+    .xl-cell-wrap.active { outline: 3px solid #059669; outline-offset: -3px; background: #ECFDF5; }
+    .xl-cell-wrap.src-glow { background: #FEF9C3; }
+    .xl-cell-wrap.result-row { background: #DCFCE7; font-weight: 800; }
+    .chart-card {
+      background: #FFFFFF; color: #0F172A; border: 2px solid var(--border);
+      border-radius: 14px; padding: 12px; display: flex; flex-direction: column; justify-content: center;
+    }
+
+    /* POWERPOINT SLIDE STUDIO */
+    .ppt-split { display: grid; grid-template-columns: 190px 1fr; gap: 14px; padding: 14px; }
+    .ppt-rail { display: flex; flex-direction: column; gap: 8px; }
+    .thumb-card {
+      padding: 8px 10px; border-radius: 12px; border: 2px solid var(--border);
+      background: var(--card); color: var(--ink); text-align: start; font-size: 0.74rem; font-weight: 800;
+    }
+    .thumb-card.active { border-color: #EA580C; box-shadow: 0 0 0 3px rgba(234,88,12,0.35); }
+    .slide-canvas {
+      border: 3px solid #0F172A; border-radius: 16px; min-height: 270px; padding: 24px;
+      display: flex; flex-direction: column; justify-content: center; gap: 10px;
+      box-shadow: 0 12px 28px rgba(15,23,42,0.18);
+    }
+    .slide-input {
+      background: rgba(255,255,255,0.18); border: 2px dashed rgba(255,255,255,0.65);
+      border-radius: 10px; padding: 6px 10px; color: inherit; font-weight: 800; width: 100%;
+    }
+    .slide-input.light-bg { background: rgba(15,23,42,0.05); border-color: rgba(15,23,42,0.3); }
+
+    /* Slideshow Fullscreen Modal */
+    .show-overlay {
+      position: fixed; inset: 0; z-index: 150; background: #020617;
+      display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+    }
+    .show-overlay.open { display: flex; }
+    .show-stage {
+      width: 100%; max-width: 980px; min-height: 430px; border-radius: 22px;
+      padding: 40px; border: 4px solid #FFFFFF; display: flex; flex-direction: column;
+      justify-content: center; gap: 16px; box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+    }
+
+    /* Cheat-Sheet Copy Cards */
+    .cheat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 10px; }
+    .copy-card {
+      border: 2px solid var(--border); border-radius: 14px; padding: 12px; background: var(--bg);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.84rem; font-weight: 700;
+    }
+
+    /* Quiz & Q&A */
+    .quiz-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .quiz-card { background: var(--bg); border: 2px solid var(--border); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .quiz-q { font-size: 0.9rem; font-weight: 800; }
+    .quiz-opt {
+      width: 100%; min-height: 44px; padding: 8px 11px; border-radius: 10px;
+      border: 2px solid var(--border); background: var(--card); color: var(--ink);
+      font-size: 0.82rem; font-weight: 700; text-align: start;
+    }
+    .quiz-opt.correct { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .quiz-opt.wrong { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+    .quiz-note { font-size: 0.78rem; font-weight: 700; background: var(--card); border: 1.5px solid var(--border); border-radius: 8px; padding: 7px 9px; }
+    .quiz-footer {
+      margin-top: 14px; padding: 12px 16px; border-radius: 16px;
+      border: 2px solid var(--border); background: linear-gradient(125deg, #FEF9C3, var(--accent-soft)); color: #0F172A;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .qa-search-wrap {
+      display: flex; align-items: center; gap: 8px;
+      min-height: 48px; padding: 6px 14px; border-radius: 16px;
+      border: 2.5px solid var(--border); background: var(--card); color: var(--ink);
+      box-shadow: var(--shadow-sm); margin-bottom: 12px;
+    }
+    .qa-search-input {
+      flex: 1; border: none; outline: none; background: transparent;
+      font-size: 0.94rem; font-weight: 700; color: var(--ink); min-width: 140px;
+    }
+    .qa-clear-btn {
+      width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--border);
+      background: var(--bg-soft); color: var(--ink); font-size: 0.9rem; font-weight: 800;
+      display: none; align-items: center; justify-content: center;
+    }
+    .qa-clear-btn.show { display: inline-flex; }
+    .qa-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .qa-filter-pill {
+      min-height: 38px; padding: 6px 12px; border-radius: 999px;
+      border: 2px solid var(--border); background: var(--bg-soft); color: var(--ink);
+      font-size: 0.78rem; font-weight: 800;
+    }
+    .qa-filter-pill.active { background: var(--ink); color: var(--bg); }
+    .qa-count { font-size: 0.82rem; font-weight: 800; color: var(--muted); margin-bottom: 12px; }
+    .qa-empty {
+      padding: 20px; border-radius: 16px; border: 2px dashed var(--border);
+      background: var(--bg); text-align: center; grid-column: 1 / -1;
+    }
+    .sticky-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .sticky { border: 2px solid var(--border); border-radius: 16px; padding: 14px; box-shadow: var(--shadow-sm); color: #0F172A; }
+    .sticky .s-tag { display: inline-block; padding: 2px 9px; border-radius: 999px; border: 1.5px solid #0F172A; background: #FFFFFF; font-size: 0.68rem; font-weight: 800; margin-bottom: 6px; }
+    .sticky h4 { font-size: 0.92rem; font-weight: 800; margin-bottom: 4px; }
+    .sticky p { font-size: 0.82rem; font-weight: 600; }
+
+    /* Two-col helper */
+    .two-col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .bar-track { flex: 1; height: 12px; border-radius: 999px; background: var(--bg-soft); border: 1.5px solid var(--border); overflow: hidden; }
+
+    /* Modals, Confetti, Toast & Footer */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 140; background: rgba(15, 23, 42, 0.72);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 860px; max-height: 90vh; overflow-y: auto;
+      background: var(--card); color: var(--ink); border: 3px solid var(--border);
+      border-radius: 24px; padding: 22px; box-shadow: var(--shadow-lg);
+    }
+    .cert-frame {
+      border: 4px double var(--border); border-radius: 20px; padding: 26px 20px;
+      text-align: center; background: #FFFBEB; color: #0F172A; margin: 12px 0;
+    }
+    .cert-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+    .cert-badge { padding: 6px 12px; border-radius: 999px; border: 2px solid #0F172A; font-size: 0.78rem; font-weight: 800; background: #E2E8F0; opacity: 0.6; }
+    .cert-badge.earned { background: #FACC15; opacity: 1; }
+    .confetti-piece {
+      position: fixed; top: -12px; width: 10px; height: 14px; z-index: 200; pointer-events: none;
+      border-radius: 2px; animation: fall linear forwards;
+    }
+    @keyframes fall { to { transform: translateY(105vh) rotate(720deg); opacity: 0.9; } }
+    @media (prefers-reduced-motion: reduce) { .confetti-piece, .cursor-ripple, .rec-dot { animation: none !important; } }
+    .toast {
+      position: fixed; bottom: 18px; right: 18px; z-index: 180;
+      padding: 11px 16px; border-radius: 14px; background: var(--ink); color: var(--bg);
+      border: 2px solid var(--gold); font-size: 0.84rem; font-weight: 800; box-shadow: var(--shadow);
+      opacity: 0; transform: translateY(12px); pointer-events: none; transition: all 0.22s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .site-footer { border-top: 2.5px solid var(--border); background: var(--bg-soft); padding: 18px 0 28px; margin-top: 20px; font-size: 0.84rem; font-weight: 700; color: var(--muted); }
+    .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+
+    @media (max-width: 980px) {
+      .skills-grid { grid-template-columns: repeat(3, 1fr); }
+      .basics-grid { grid-template-columns: repeat(3, 1fr); }
+      .excel-split, .ppt-split, .two-col, .analogy-grid, .quiz-grid, .lesson-bar { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .skills-grid, .basics-grid, .chapter-bar { grid-template-columns: repeat(2, 1fr); }
+      .cinema-stage { min-height: 340px; padding: 12px 8px; }
+    }
+    @media print {
+      body * { visibility: hidden; }
+      .modal-backdrop.open, .modal-backdrop.open * { visibility: visible; }
+      .modal-backdrop.open { position: static; background: #FFFFFF; padding: 0; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- =======================================================================
+       1. STICKY ACCESSIBILITY & 12-LANGUAGE HEADER
+       ======================================================================= -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="3" fill="#FFFFFF" />
+            <circle cx="9" cy="10" r="1.2" fill="#0F172A" />
+            <circle cx="15" cy="10" r="1.2" fill="#0F172A" />
+            <path d="M9.5 13.5c1.5 1.2 3.5 1.2 5 0" />
+            <path d="M8 21h8M12 17v4" />
+          </svg>
+        </span>
+        <div>
+          <div class="brand-name">BYTEBUDDY</div>
+          <div id="uiBrandSub" class="brand-sub">Easy Computer Skills for Everyone</div>
+        </div>
+      </a>
+
+      <div class="header-controls">
+        <div class="seg-group" role="group" aria-label="Text Size">
+          <button type="button" class="seg-btn" id="fsSmall" onclick="setFontSize(15)">A-</button>
+          <button type="button" class="seg-btn active" id="fsMed" onclick="setFontSize(16)">A</button>
+          <button type="button" class="seg-btn" id="fsLarge" onclick="setFontSize(19)">A+</button>
+        </div>
+
+        <div class="seg-group" role="group" aria-label="Reading Theme">
+          <button type="button" class="seg-btn active" id="thBright" onclick="setTheme('bright')" title="Bright">☀️</button>
+          <button type="button" class="seg-btn" id="thPaper" onclick="setTheme('paper')" title="Calm Paper">📄</button>
+          <button type="button" class="seg-btn" id="thDark" onclick="setTheme('dark')" title="Dark">🌙</button>
+        </div>
+
+        <button type="button" id="uiStarPill" class="pill-btn star-pill" onclick="openCertModal()">⭐ 0 / 6</button>
+        <button type="button" id="uiCheatBtn" class="pill-btn cheat-pill" onclick="openCheatModal()">📖 Cheat-Sheet</button>
+
+        <div class="lang-wrap" id="langWrap">
+          <div class="seg-group" role="group" aria-label="Language">
+            <button type="button" class="seg-btn active" id="lp-en" onclick="setLang('en')">EN</button>
+            <button type="button" class="seg-btn" id="lp-si" onclick="setLang('si')">සිංහල</button>
+            <button type="button" class="seg-btn" id="lp-ja" onclick="setLang('ja')">日本語</button>
+            <button type="button" class="seg-btn" id="langMenuBtn" onclick="toggleLangMenu()" aria-expanded="false">🌐 12 ▾</button>
+          </div>
+          <div id="langDropdown" class="lang-dropdown" role="listbox" aria-label="All 12 Languages"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- 2. HERO + 5 BASICS STRIP -->
+    <section class="hero" aria-labelledby="uiHeroTitle">
+      <div class="hero-card">
+        <div class="hero-top">
+          <div style="flex:1 1 420px;">
+            <div class="hero-badges" id="uiHeroBadges"></div>
+            <h1 id="uiHeroTitle">Learn Word, Excel, PowerPoint &amp; everyday computer skills — one easy step at a time.</h1>
+            <p id="uiHeroSub">No hard words • Hands-on practice • You can’t break anything here!</p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <a href="#labPanel" id="uiCtaStart" class="pill-btn star-pill min-touch" style="text-decoration:none; padding:10px 18px;">✋ Open Interactive Lab</a>
+            <button type="button" id="uiCtaCert" class="pill-btn min-touch" onclick="openCertModal()">🏆 Certificate</button>
+          </div>
+        </div>
+
+        <div class="basics-strip">
+          <div class="basics-title"><span id="uiBasicsTitle">First Time Using a Computer? 5 Quick Basics:</span></div>
+          <div id="basicsGrid" class="basics-grid"></div>
+          <div id="basicFeedback" class="basic-feedback" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PERSONA SELECTOR -->
+    <div class="persona-bar" role="group" aria-label="Who are you learning for?">
+      <span id="uiPersonaLabel" class="persona-label">Who are you learning for?</span>
+      <div id="personaPills" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+    </div>
+
+    <!-- 3. SIX BIG COLOR-CODED SKILL TABS -->
+    <section aria-label="Choose a Skill">
+      <div id="skillsGrid" class="skills-grid"></div>
+    </section>
+
+    <!-- 4A. ANALOGY, PERSONA EXAMPLE & DICTIONARY -->
+    <section class="panel" aria-labelledby="uiAnalogyHeader">
+      <div class="panel-head">
+        <div>
+          <span id="uiPartA" class="eyebrow">Step 1 • Understand It Simply</span>
+          <h2 id="uiAnalogyHeader" class="panel-title">Microsoft Word</h2>
+        </div>
+      </div>
+      <div class="analogy-grid">
+        <div class="info-box analogy">
+          <h3 id="uiThinkLabel">💡 Think of it like...</h3>
+          <p id="uiAnalogyText"></p>
+        </div>
+        <div class="info-box persona">
+          <h3 id="uiForYouLabel">🎯 Real-Life Example for You</h3>
+          <p id="uiPersonaExample"></p>
+        </div>
+      </div>
+      <div>
+        <strong id="uiDictLabel" style="font-size:0.84rem;">📖 Simple Word Dictionary (tap any word):</strong>
+        <div id="dictRow" class="dict-row"></div>
+        <div id="dictMeaning" class="dict-meaning"></div>
+      </div>
+    </section>
+
+    <!-- 4B. 3-STEP PROGRESSIVE MINI-LESSON SWITCHER -->
+    <section class="panel" aria-labelledby="uiLessonTitle">
+      <div class="panel-head">
+        <div>
+          <span id="uiPartB" class="eyebrow">Step 2 • 3 Easy Mini-Lessons</span>
+          <h2 id="uiLessonTitle" class="panel-title">Pick Your Mini-Lesson</h2>
+        </div>
+      </div>
+      <div id="lessonBar" class="lesson-bar"></div>
+      <div id="taskStrip" class="task-strip"></div>
+    </section>
+
+    <!-- 4C. INTERACTIVE SIMPLIFIED OFFICE & SKILL LAB -->
+    <section id="labPanel" class="panel" aria-labelledby="uiLabTitle">
+      <div class="panel-head">
+        <div>
+          <span id="uiPartC" class="eyebrow">Step 3 • Hands-On Practice Lab</span>
+          <h2 id="uiLabTitle" class="panel-title">Interactive Practice Lab</h2>
+          <p id="uiLabSub" class="panel-sub">Try real buttons, edit text/numbers/slides, and see instant results!</p>
+        </div>
+      </div>
+      <div id="labMount"></div>
+    </section>
+
+    <!-- 4D. CRYSTAL-CLEAR 16:9 BUILT-IN CINEMA TUTORIAL PLAYER -->
+    <section id="cinemaPanel" class="panel" aria-labelledby="uiPlayerTitle">
+      <div class="panel-head">
+        <div>
+          <span id="uiPartD" class="eyebrow">Step 4 • Watch the Animated Guide</span>
+          <h2 id="uiPlayerTitle" class="panel-title">Crystal-Clear Screen Walkthrough</h2>
+        </div>
+        <span id="uiStepCounter" class="badge">PART 1 / 4</span>
+      </div>
+
+      <div id="playerMount">
+        <div class="cinema-shell" id="cinemaShell">
+          <div class="cinema-chrome">
+            <div class="traffic-dots">
+              <span class="t-dot" style="background:#EF4444;"></span>
+              <span class="t-dot" style="background:#F59E0B;"></span>
+              <span class="t-dot" style="background:#22C55E;"></span>
+              <span id="uiWinTitle" style="margin-inline-start:8px;">Microsoft Word</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <button type="button" id="btnExpand" class="expand-btn" onclick="openTheater()">⛶ Expand Cinema</button>
+              <span id="uiStepBadge" class="step-status-badge">Step 1 of 4</span>
+            </div>
+          </div>
+
+          <div class="cinema-stage">
+            <div id="keycapHud" class="keycap-hud" aria-hidden="true">
+              <span style="font-size:0.72rem; color:#94A3B8; font-weight:800;">KEY:</span>
+              <span id="keycapText" class="keycap">Ctrl + B</span>
+            </div>
+            <div id="appWindow" class="app-window"></div>
+            <div id="guideCursor" class="guide-cursor" style="left:28%; top:56%;">
+              <span class="cursor-ripple"></span>
+              <svg class="cursor-svg" viewBox="0 0 24 24" fill="#FACC15" stroke="#0F172A" stroke-width="2">
+                <path d="M4 3l16 9-7 2-3 7L4 3z" />
+              </svg>
+              <span id="cursorLabel" class="cursor-label">Click Here</span>
+            </div>
+          </div>
+
+          <div class="cc-box">
+            <div class="cc-line"><strong id="lblDo">👉 What to do:</strong> <span id="ccDo"></span></div>
+            <div class="cc-line"><strong id="lblHappens">✨ What happens:</strong> <span id="ccHappens"></span></div>
+            <div class="cc-line"><strong id="lblHelps">❤️ Why it helps:</strong> <span id="ccHelps"></span></div>
+          </div>
+        </div>
+
+        <div id="chapterBar" class="chapter-bar"></div>
+
+        <div class="controls-row">
+          <div class="ctrl-group">
+            <button type="button" class="ctrl-btn" id="btnPrev" onclick="prevScene()">⏮ Prev Step</button>
+            <button type="button" class="ctrl-btn" id="btnNext" onclick="nextScene()">Next Step ⏭</button>
+            <button type="button" class="ctrl-btn" id="btnPlay" onclick="togglePlay()">⏸ Pause Auto-Step</button>
+            <button type="button" class="ctrl-btn" id="btnRestart" onclick="restartDemo()">↺ Restart</button>
+          </div>
+          <div class="ctrl-group">
+            <button type="button" class="ctrl-btn" id="spd05" onclick="setSpeed(0.5)">0.5x</button>
+            <button type="button" class="ctrl-btn active-opt" id="spd1" onclick="setSpeed(1)">1x</button>
+            <button type="button" class="ctrl-btn" id="spd15" onclick="setSpeed(1.5)">1.5x</button>
+            <button type="button" class="ctrl-btn" id="btnVoice" onclick="toggleVoice()">🔊 Read Aloud</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4E. EVERYDAY QUICK CHEAT-SHEET (READ-ONLY, NO COPY BUTTONS) -->
+    <section class="panel" aria-labelledby="uiCopyTitle">
+      <div class="panel-head" style="margin-bottom:8px;">
+        <div>
+          <span id="uiPartE" class="eyebrow">Step 5 • Memory Cards</span>
+          <h2 id="uiCopyTitle" class="panel-title">Quick Cheat-Sheet</h2>
+        </div>
+      </div>
+      <div id="skillCopyGrid" class="cheat-row"></div>
+    </section>
+
+    <!-- 4F. FRIENDLY 3-QUESTION SCENARIO CHECK -->
+    <section class="panel" aria-labelledby="uiQuizTitle">
+      <div class="panel-head">
+        <div>
+          <span id="uiPartF" class="eyebrow">Step 6 • Quick Check</span>
+          <h2 id="uiQuizTitle" class="panel-title">Friendly 3-Question Check</h2>
+          <p id="uiQuizSub" class="panel-sub">No stress! Unlimited retries — score 2/3 to earn a Gold Star.</p>
+        </div>
+        <button type="button" class="ctrl-btn" id="uiRetryQuizBtn" onclick="resetQuiz()">🔄 Retry</button>
+      </div>
+      <div id="quizGrid" class="quiz-grid"></div>
+      <div class="quiz-footer">
+        <div>
+          <div id="quizStatusTitle" style="font-weight:800;">Answer all 3 questions to earn your Gold Star!</div>
+          <div id="quizStatusSub" style="font-size:0.8rem; font-weight:600;">Every mistake is a helpful clue.</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span id="quizScoreBadge" class="badge">0 / 3</span>
+          <button type="button" class="ctrl-btn primary" id="uiNextSkillBtn" onclick="nextSkill()">Next Skill →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. SEARCHABLE Q&A STICKY-NOTE WALL (NO POST FORM) -->
+    <section class="panel" aria-labelledby="uiQaTitle">
+      <div class="panel-head">
+        <div>
+          <span id="uiQaEyebrow" class="eyebrow">Friendly Help Hub</span>
+          <h2 id="uiQaTitle" class="panel-title">Search Questions &amp; Answers 🔎</h2>
+          <p id="uiQaSub" class="panel-sub">Real beginner questions with calm, simple answers — type a word to filter instantly.</p>
+        </div>
+      </div>
+      <div class="qa-search-wrap">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.35-4.35"></path>
+        </svg>
+        <input type="text" id="qaSearchInput" class="qa-search-input" placeholder="Search questions..." oninput="updateQaSearch(this.value)" aria-label="Search questions" />
+        <button type="button" id="qaClearBtn" class="qa-clear-btn" onclick="clearQaSearch()" aria-label="Clear search">×</button>
+      </div>
+      <div id="qaCount" class="qa-count">Showing 14 of 14 questions</div>
+      <div id="stickyGrid" class="sticky-grid"></div>
+    </section>
+  </main>
+
+  <!-- 6. FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div id="uiFooterText">100% Free Educational Project • Safe Offline Practice • No Ads, No Payments</div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button type="button" id="uiDownloadBtn" class="pill-btn cheat-pill" onclick="downloadSelfHtml()">⬇ Download This Website (.html)</button>
+        <button type="button" id="uiResetAllBtn" class="pill-btn" onclick="resetAll()">↺ Reset Progress</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Theater Fullscreen Overlay -->
+  <div id="theaterOverlay" class="theater-overlay" role="dialog" aria-modal="true" aria-label="Expanded Cinema View">
+    <div class="theater-inner">
+      <div class="theater-top">
+        <span id="theaterTitle">🎬 Cinema View</span>
+        <button type="button" class="expand-btn" onclick="closeTheater()">✕ Close (Esc)</button>
+      </div>
+      <div id="theaterMount"></div>
+    </div>
+  </div>
+
+  <!-- PowerPoint Fullscreen Slideshow Overlay -->
+  <div id="slideshowOverlay" class="show-overlay" role="dialog" aria-modal="true" aria-label="Slideshow Mode">
+    <div style="width:100%; max-width:980px; display:flex; justify-content:space-between; align-items:center; color:#FFFFFF; margin-bottom:10px; font-weight:800;">
+      <span id="showCounter">Slide 1 / 5</span>
+      <button type="button" class="expand-btn" onclick="closeSlideshow()">✕ Exit (Esc)</button>
+    </div>
+    <div id="showStage" class="show-stage"></div>
+    <div style="margin-top:14px; display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+      <button type="button" class="ctrl-btn" onclick="stepSlideshow(-1)">⏮ Prev</button>
+      <button type="button" class="ctrl-btn primary" onclick="stepSlideshow(1)">Next ⏭</button>
+    </div>
+    <div id="showNote" style="margin-top:10px; max-width:980px; color:#FEF08A; font-size:0.86rem; font-weight:700; text-align:center;"></div>
+  </div>
+
+  <!-- Master Cheat-Sheet Modal -->
+  <div id="cheatModal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this) closeCheatModal()">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h2 id="uiCheatModalTitle" style="font-size:1.3rem; font-weight:800;">📖 Master Cheat-Sheet</h2>
+        <button type="button" class="ctrl-btn no-print" onclick="closeCheatModal()">✕</button>
+      </div>
+      <div id="masterCheatBody" class="cheat-row" style="margin-top:14px;"></div>
+      <div class="no-print" style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button type="button" class="ctrl-btn primary" onclick="window.print()">🖨️ Print</button>
+        <button type="button" class="ctrl-btn" onclick="closeCheatModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Certificate Modal -->
+  <div id="certModal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this) closeCertModal()">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h2 id="uiCertModalTitle" style="font-size:1.25rem; font-weight:800;">🏆 Certificate of Completion</h2>
+        <button type="button" class="ctrl-btn no-print" onclick="closeCertModal()">✕</button>
+      </div>
+      <div class="no-print" style="margin-top:12px;">
+        <label for="certNameInput" style="display:block; font-size:0.8rem; font-weight:800; margin-bottom:4px;">Your Name:</label>
+        <input id="certNameInput" class="mini-input" type="text" placeholder="Type your name" oninput="updateCertName(this.value)" />
+      </div>
+      <div class="cert-frame">
+        <div style="font-size:0.78rem; font-weight:800; letter-spacing:0.08em; color:#2563EB;">BYTEBUDDY • EASY COMPUTER SKILLS FOR EVERYONE</div>
+        <h3 id="uiCertHeading" style="font-size:1.6rem; font-weight:800; margin:8px 0;">Certificate of Achievement</h3>
+        <p id="uiCertPresented" style="font-size:0.88rem; color:#475569;">Proudly presented to</p>
+        <div id="certDisplayName" style="font-size:1.8rem; font-weight:800; margin:6px 0; text-decoration:underline; text-decoration-color:#FACC15;">Learner</div>
+        <p id="uiCertProgressLine" style="font-size:0.95rem; font-weight:700;">Completed 0 / 6 Skills</p>
+        <div id="certBadges" class="cert-badges"></div>
+      </div>
+      <div class="no-print" style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+        <button type="button" class="ctrl-btn primary" onclick="window.print()">🖨️ Print / Save PDF</button>
+        <button type="button" class="ctrl-btn" onclick="closeCertModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- =======================================================================
+       VANILLA JAVASCRIPT ENGINE (SELF-CONTAINED, NULL-SAFE, 12 LANGUAGES)
+       ======================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      function loadState() {
+        try { return JSON.parse(localStorage.getItem('bytebuddy_office_v2') || '{}'); }
+        catch (e) { return {}; }
+      }
+      function saveState() {
+        try {
+          localStorage.setItem('bytebuddy_office_v2', JSON.stringify({
+            lang: state.lang, skill: state.skill, persona: state.persona,
+            theme: state.theme, fontSize: state.fontSize,
+            stars: state.stars, studentName: state.studentName, notes: state.notes
+          }));
+        } catch (e) {}
+      }
+
+      const LANGUAGES = [
+        { code: 'en', native: 'English', name: 'English', dir: 'ltr' },
+        { code: 'si', native: 'සිංහල', name: 'Sinhala', dir: 'ltr' },
+        { code: 'ja', native: '日本語', name: 'Japanese', dir: 'ltr' },
+        { code: 'es', native: 'Español', name: 'Spanish', dir: 'ltr' },
+        { code: 'ta', native: 'தமிழ்', name: 'Tamil', dir: 'ltr' },
+        { code: 'hi', native: 'हिन्दी', name: 'Hindi', dir: 'ltr' },
+        { code: 'fr', native: 'Français', name: 'French', dir: 'ltr' },
+        { code: 'ar', native: 'العربية', name: 'Arabic', dir: 'rtl' },
+        { code: 'zh', native: '中文', name: 'Chinese', dir: 'ltr' },
+        { code: 'ko', native: '한국어', name: 'Korean', dir: 'ltr' },
+        { code: 'pt', native: 'Português', name: 'Portuguese', dir: 'ltr' },
+        { code: 'de', native: 'Deutsch', name: 'German', dir: 'ltr' }
+      ];
+
+      const UI = {
+        en: {
+          brandSub: 'Easy Computer Skills for Everyone',
+          cheatBtn: '📖 Cheat-Sheet',
+          heroBadges: ['No Hard Words', 'Hands-On Practice', 'You Can’t Break Anything Here!'],
+          heroTitle: 'Learn Word, Excel, PowerPoint & everyday computer skills — one easy step at a time.',
+          heroSub: 'Simple interactive Office labs, plain analogies, and bite-sized lessons for everyone.',
+          ctaStart: '✋ Open Interactive Lab',
+          ctaCert: '🏆 Certificate',
+          basicsTitle: 'First Time Using a Computer? 5 Quick Basics:',
+          personaLabel: 'Who are you learning for?',
+          personas: { all: '🌍 Everyone', daily: '🏠 Daily Life', student: '🎓 Student', work: '💼 Work / Job', senior: '👵 First-Timer' },
+          partA: 'Step 1 • Understand It Simply',
+          partB: 'Step 2 • 3 Easy Mini-Lessons',
+          partC: 'Step 3 • Hands-On Practice Lab',
+          partD: 'Step 4 • Watch the Animated Guide',
+          partE: 'Step 5 • Memory Cards',
+          partF: 'Step 6 • Quick Check',
+          thinkLabel: '💡 Think of it like...',
+          forYouLabel: '🎯 Real-Life Example for You',
+          dictLabel: '📖 Simple Word Dictionary (tap any word):',
+          lessonTitle: 'Pick Your Mini-Lesson',
+          labTitle: 'Interactive Practice Lab',
+          labSub: 'Try real buttons, edit text/numbers/slides, and see instant results!',
+          playerTitle: 'Crystal-Clear Screen Walkthrough',
+          expand: '⛶ Expand Cinema',
+          playing: 'PLAYING', paused: 'PAUSED', before: 'BEFORE', after: 'AFTER',
+          lblDo: '👉 What to do:', lblHappens: '✨ What happens:', lblHelps: '❤️ Why it helps:',
+          prev: '⏮ Prev Step', next: 'Next Step ⏭', play: 'Auto-Step', pause: 'Pause', restart: '↺ Restart',
+          voice: '🔊 Read Aloud', voiceOn: '🔊 Reading...',
+          copyTitle: 'Quick Cheat-Sheet', copyBtn: '📋 Copy', copied: 'Copied! ✓',
+          quizTitle: 'Friendly 3-Question Check', quizSub: 'No stress! Unlimited retries — score 2/3 to earn a Gold Star.',
+          retry: '🔄 Retry', nextSkill: 'Next Skill →', correct: '✔ Right!', wrong: '💡 Helpful tip:',
+          quizDefault: 'Answer all 3 questions to earn your Gold Star!', quizDefaultSub: 'Every mistake is a helpful clue.',
+          quizWin: (n) => `⭐ Gold Star Earned for ${n}!`, quizWinSub: 'Awesome! Try the next skill or print your Certificate.',
+          quizAlmost: (s) => `Almost! You got ${s} / 3.`, quizAlmostSub: 'Read the tips above and tap Retry!',
+          qaEyebrow: 'Friendly Help Hub', qaTitle: 'Search Questions & Answers 🔎', qaSub: 'Type any keyword to find clear, beginner-friendly answers instantly.',
+          qaPlaceholder: 'Search questions, e.g. Excel, password, save...', qaBtn: 'Search',
+          footer: '100% Free Educational Project • Safe Offline Practice • No Ads, No Payments',
+          dlBtn: '⬇ Download This Website (.html)', resetAll: '↺ Reset Progress',
+          cheatModalTitle: '📖 Master Cheat-Sheet', certModalTitle: '🏆 Certificate of Completion',
+          certHeading: 'Certificate of Achievement', certPresented: 'Proudly presented to',
+          certProg: (n) => `Completed ${n} / 6 Skills`, toastStar: '⭐ Gold Star Unlocked!', toastAll: '🎉 All 6 Skills Completed!'
+        },
+        si: {
+          brandSub: 'සැමට පහසු පරිගණක කුසලතා',
+          cheatBtn: '📖 කෙටි සටහන්',
+          heroBadges: ['අමාරු වචන නැත', 'ප්‍රායෝගික පුහුණුව', 'කිසිවක් කැඩෙන්නේ නැත!'],
+          heroTitle: 'Word, Excel, PowerPoint සහ එදිනෙදා පරිගණක කුසලතා — පියවරෙන් පියවර පහසුවෙන් ඉගෙන ගන්න.',
+          heroSub: 'සරල ප්‍රායෝගික Office විද්‍යාගාර සහ සැමට තේරෙන කෙටි පාඩම්.',
+          ctaStart: '✋ ප්‍රායෝගික විද්‍යාගාරය',
+          ctaCert: '🏆 සහතිකය',
+          basicsTitle: 'පළමු වරට පරිගණකයක් භාවිතා කරනවාද? මේ මූලික 5:',
+          personaLabel: 'ඔබ ඉගෙන ගන්නේ කවුරුන් සඳහාද?',
+          personas: { all: '🌍 සැමට', daily: '🏠 එදිනෙදා', student: '🎓 ශිෂ්‍ය', work: '💼 රැකියාව', senior: '👵 පළමු වතාව' },
+          partA: 'පියවර 1 • සරලව තේරුම් ගන්න',
+          partB: 'පියවර 2 • පහසු කුඩා පාඩම් 3',
+          partC: 'පියවර 3 • ප්‍රායෝගික පුහුණු විද්‍යාගාරය',
+          partD: 'පියවර 4 • සජීවිකරණ මාර්ගෝපදේශය',
+          partE: 'පියවර 5 • මතක කාඩ්පත්',
+          partF: 'පියවර 6 • කෙටි පරීක්ෂාව',
+          thinkLabel: '💡 මෙය මෙලෙස සිතන්න...',
+          forYouLabel: '🎯 ඔබට ප්‍රායෝගික උදාහරණයක්',
+          dictLabel: '📖 සරල වචන ශබ්දකෝෂය (වචනයක් ටැප් කරන්න):',
+          lessonTitle: 'ඔබේ කුඩා පාඩම තෝරන්න',
+          labTitle: 'ප්‍රායෝගික පුහුණු විද්‍යාගාරය',
+          labSub: 'බොත්තම් ටැප් කර, අකුරු/අංක/ස්ලයිඩ් වෙනස් කර ක්ෂණික ප්‍රතිඵල බලන්න!',
+          playerTitle: 'පැහැදිලි තිර ආදර්ශනය',
+          expand: '⛶ විශාල තිරය',
+          playing: 'ධාවනය වේ', paused: 'නවතා ඇත', before: 'පෙර', after: 'පසු',
+          lblDo: '👉 කළ යුතු දේ:', lblHappens: '✨ සිදු වන දේ:', lblHelps: '❤️ උදව් වන ආකාරය:',
+          prev: '⏮ පෙර', next: 'ඊළඟ ⏭', play: 'Auto-Step', pause: 'නවතන්න', restart: '↺ මුල සිට',
+          voice: '🔊 හඬින් කියවන්න', voiceOn: '🔊 කියවමින්...',
+          copyTitle: 'කෙටි සටහන් (Cheat-Sheet)', copyBtn: '📋 Copy', copied: 'Copy විය! ✓',
+          quizTitle: 'සරල ප්‍රශ්න 3 ක පරීක්ෂාව', quizSub: 'රන් තරුව සඳහා 2/3 ක් ලබා ගන්න.',
+          retry: '🔄 නැවත', nextSkill: 'ඊළඟ කුසලතාව →', correct: '✔ නිවැරදියි!', wrong: '💡 ඉඟිය:',
+          quizDefault: 'රන් තරුව දිනා ගැනීමට ප්‍රශ්න 3 ටම පිළිතුරු දෙන්න!', quizDefaultSub: 'සෑම වැරැද්දක්ම හොඳ පාඩමකි.',
+          quizWin: (n) => `⭐ ${n} සඳහා රන් තරුව ලැබුණා!`, quizWinSub: 'විශිෂ්ටයි! ඊළඟ කුසලතාවට යන්න.',
+          quizAlmost: (s) => `තව ටිකයි! ලකුණු ${s} / 3.`, quizAlmostSub: 'ඉඟි කියවා නැවත උත්සාහ කරන්න!',
+          qaEyebrow: 'උදව් මධ්‍යස්ථානය', qaTitle: 'ප්‍රශ්න සහ පිළිතුරු සොයන්න 🔎', qaSub: 'සරල පිළිතුරු ඉක්මනින් සොයා ගැනීමට වචනයක් ටයිප් කරන්න.',
+          qaPlaceholder: 'ප්‍රශ්න සොයන්න (උදා: Excel, password, save)...', qaBtn: 'සොයන්න',
+          footer: '100% නොමිලේ අධ්‍යාපනික • ආරක්ෂිත Offline පුහුණුව • දැන්වීම් නැත',
+          dlBtn: '⬇ මෙම වෙබ් අඩවිය බාගන්න (.html)', resetAll: '↺ ප්‍රගතිය මකන්න',
+          cheatModalTitle: '📖 ප්‍රධාන කෙටි සටහන්', certModalTitle: '🏆 සම්පූර්ණ කිරීමේ සහතිකය',
+          certHeading: 'ජයග්‍රහණ සහතිකය', certPresented: 'ගෞරවයෙන් පිරිනමනු ලබන්නේ',
+          certProg: (n) => `කුසලතා ${n} / 6 ක් සම්පූර්ණයි`, toastStar: '⭐ රන් තරුව ලැබුණා!', toastAll: '🎉 කුසලතා 6 ම සම්පූර්ණයි!'
+        },
+        ja: {
+          brandSub: 'だれでもかんたんパソコン教室',
+          cheatBtn: '📖 早見表',
+          heroBadges: ['難しい言葉なし', 'さわって練習', '壊れる心配なし！'],
+          heroTitle: 'Word・Excel・PowerPointと日常パソコンを — 一歩ずつかんたんに。',
+          heroSub: 'やさしい体験ラボと、すぐに使えるミニレッスン。',
+          ctaStart: '✋ 体験ラボを開く',
+          ctaCert: '🏆 修了証',
+          basicsTitle: 'はじめての方へ：5つの基本操作',
+          personaLabel: 'どんな目的で学びますか？',
+          personas: { all: '🌍 みんな', daily: '🏠 くらし', student: '🎓 学生', work: '💼 お仕事', senior: '👵 はじめて' },
+          partA: 'ステップ1 • やさしく理解',
+          partB: 'ステップ2 • 3つのミニレッスン',
+          partC: 'ステップ3 • さわって体験ラボ',
+          partD: 'ステップ4 • アニメ画面ガイド',
+          partE: 'ステップ5 • 早見メモ',
+          partF: 'ステップ6 • 3問チェック',
+          thinkLabel: '💡 たとえるなら…',
+          forYouLabel: '🎯 あなたに役立つ実例',
+          dictLabel: '📖 やさしい言葉辞典（タップで確認）:',
+          lessonTitle: 'ミニレッスンを選ぶ',
+          labTitle: 'インタラクティブ体験ラボ',
+          labSub: 'ボタンを押したり文字・数字を変えて試してみよう！',
+          playerTitle: 'くっきり画面ガイド',
+          expand: '⛶ 大きく表示',
+          playing: '再生中', paused: '一時停止', before: '前', after: '後',
+          lblDo: '👉 すること:', lblHappens: '✨ おきること:', lblHelps: '❤️ 役立つ理由:',
+          prev: '⏮ 前へ', next: '次へ ⏭', play: '自動送り', pause: '一時停止', restart: '↺ 最初から',
+          voice: '🔊 読み上げ', voiceOn: '🔊 読み上げ中',
+          copyTitle: '早見シート（Cheat-Sheet）', copyBtn: '📋 コピー', copied: 'コピー完了! ✓',
+          quizTitle: 'やさしい3問チェック', quizSub: '2問正解でゴールドスター！何度でも挑戦OK。',
+          retry: '🔄 もう一度', nextSkill: '次のスキル →', correct: '✔ 正解！', wrong: '💡 ヒント:',
+          quizDefault: '3問答えてゴールドスターをゲット！', quizDefaultSub: 'まちがえても大丈夫。',
+          quizWin: (n) => `⭐「${n}」ゴールドスター獲得！`, quizWinSub: 'すごい！次へ進むか修了証を見よう。',
+          quizAlmost: (s) => `あと少し！${s} / 3 問正解。`, quizAlmostSub: 'ヒントを読んで再挑戦！',
+          qaEyebrow: 'おたすけ広場', qaTitle: '質問を検索する 🔎', qaSub: 'キーワードを入力して初心者のよくある質問をすぐ探せます。',
+          qaPlaceholder: '質問を検索（例: Excel、パスワード、保存）...', qaBtn: '検索',
+          footer: '100%無料・教育目的 • オフライン練習 • 広告なし',
+          dlBtn: '⬇ このサイトを保存 (.html)', resetAll: '↺ 進捗リセット',
+          cheatModalTitle: '📖 印刷できる早見表', certModalTitle: '🏆 修了証明書',
+          certHeading: '修了証明書', certPresented: '以下の学習を称え授与します',
+          certProg: (n) => `スキル ${n} / 6 達成`, toastStar: '⭐ ゴールドスター獲得！', toastAll: '🎉 全6スキル達成！'
+        },
+        es: { brandSub: 'Computación Fácil para Todos', heroTitle: 'Aprende Word, Excel, PowerPoint y más — paso a paso.' },
+        ta: { brandSub: 'அனைவருக்கும் எளிய கணினி பயிற்சி', heroTitle: 'Word, Excel, PowerPoint மற்றும் கணினி திறன்களை எளிதாக கற்றுக்கொள்ளுங்கள்.' },
+        hi: { brandSub: 'सभी के लिए आसान कंप्यूटर कौशल', heroTitle: 'Word, Excel, PowerPoint और रोज़मर्रा के कंप्यूटर कौशल आसानी से सीखें।' },
+        fr: { brandSub: 'Informatique Facile pour Tous', heroTitle: 'Apprenez Word, Excel, PowerPoint pas à pas.' },
+        ar: { brandSub: 'مهارات الكمبيوتر السهلة للجميع', heroTitle: 'تعلّم Word و Excel و PowerPoint خطوة بخطوة بسهولة.' },
+        zh: { brandSub: '人人都能学会的简单电脑技能', heroTitle: '一步一步轻松学会 Word、Excel、PowerPoint 和日常电脑技能。' },
+        ko: { brandSub: '모두를 위한 쉬운 컴퓨터 스킬', heroTitle: 'Word, Excel, PowerPoint와 일상 컴퓨터 스킬을 한 걸음씩 쉽게 배워요.' },
+        pt: { brandSub: 'Informática Fácil para Todos', heroTitle: 'Aprenda Word, Excel, PowerPoint passo a passo.' },
+        de: { brandSub: 'Einfache Computer-Skills für Alle', heroTitle: 'Lerne Word, Excel, PowerPoint Schritt für Schritt.' }
+      };
+      Object.keys(UI).forEach((k) => { if (!['en', 'si', 'ja'].includes(k)) UI[k] = Object.assign({}, UI.en, UI[k]); });
+
+      const BASICS_5 = [
+        { id: 'left', icon: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="6"/><path d="M6 10h6V2.5A6 6 0 0 0 6 8.5V10z" fill="#FACC15"/><path d="M12 2v8M6 10h12"/></svg>', label: { en: 'Left-Click', si: 'වම් ක්ලික්', ja: '左クリック' }, desc: { en: 'Left-Click (1 tap) picks or selects a button, link, or word.', si: 'වම් ක්ලික් (1 වරක්) බොත්තමක් හෝ වචනයක් තෝරයි.', ja: '左クリック（1回押し）はボタンや文字を選びます。' } },
+        { id: 'double', icon: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="6"/><path d="M6 10h6V2.5A6 6 0 0 0 6 8.5V10z" fill="#38BDF8"/><text x="14" y="18" font-size="8" font-weight="900" fill="currentColor" stroke="none">x2</text></svg>', label: { en: 'Double-Click', si: 'දෙවරක් ක්ලික්', ja: 'ダブルクリック' }, desc: { en: 'Double-Click (2 quick taps) opens a folder, file, or app.', si: 'වේගයෙන් දෙවරක් ක්ලික් කිරීමෙන් ගොනුවක් හෝ ඇප් එකක් විවෘත වේ.', ja: '2回すばやく押すとファイルやアプリが開きます。' } },
+        { id: 'right', icon: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 10h6V8.5A6 6 0 0 0 12 2.5V10z" fill="#F472B6"/><path d="M12 2v8M6 10h12"/></svg>', label: { en: 'Right-Click', si: 'දකුණු ක්ලික්', ja: '右クリック' }, desc: { en: 'Right-Click opens a helpful menu (Copy, Paste, Rename).', si: 'දකුණු ක්ලික් මගින් Copy, Paste වැනි අමතර මෙනුවක් විවෘත වේ.', ja: '右クリックでコピーなどのメニューが開きます。' } },
+        { id: 'scroll', icon: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="6"/><rect x="10.5" y="5.5" width="3" height="5" rx="1.5" fill="#34D399"/></svg>', label: { en: 'Scroll Wheel', si: 'රෝදය කරකවන්න', ja: 'スクロール' }, desc: { en: 'Roll the middle wheel up or down to read long pages smoothly.', si: 'දිගු පිටුවක් ඉහළ පහළ යෑමට මැද රෝදය කරකවන්න.', ja: '真ん中の車輪でページを上下に動かせます。' } },
+        { id: 'undo', icon: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>', label: { en: 'Undo & Save', si: 'Undo සහ Save', ja: '元に戻す・保存' }, desc: { en: 'Ctrl+Z fixes mistakes! Ctrl+S saves! Ctrl+C copies & Ctrl+V pastes.', si: 'Ctrl+Z වැරැද්දක් නිවැරදි කරයි! Ctrl+S සුරකියි! Ctrl+C / V Copy & Paste.', ja: 'Ctrl+Zでやり直し！Ctrl+Sで保存！Ctrl+C/Vでコピー＆貼付。' } }
+      ];
+
+      const SKILLS = [
+        {
+          id: 'word', emoji: '📝', color: '#2563EB', soft: '#EFF6FF', core: true,
+          keycaps: [null, 'Ctrl + B', null, 'Ctrl + S'],
+          cursor: [{ x: '26%', y: '58%' }, { x: '32%', y: '28%' }, { x: '52%', y: '28%' }, { x: '74%', y: '28%' }],
+          lessons: [
+            { title: '1. Type & Style Text', tasks: ['Click Bold (B)', 'Change text size', 'Pick a color'] },
+            { title: '2. Lists, Align & Table', tasks: ['Center align', 'Add Bullets', 'Insert Table'] },
+            { title: '3. Templates & Print', tasks: ['Try a Template', 'Copy text', 'Print / Save'] }
+          ],
+          loc: {
+            en: {
+              name: 'Word', sub: 'Letters & Resumes', win: 'Word — My_Document.docx',
+              analogy: 'Magic notebook paper where you never need an eraser — fix, align, or style any word anytime.',
+              personas: {
+                all: 'Write clean letters, notes, resumes, or printable flyers.',
+                daily: 'Type a polite leave letter, recipe card, or invitation.',
+                student: 'Format homework sheets with bold titles and neat tables.',
+                work: 'Build a clean 1-page resume or meeting summary.',
+                senior: 'Write big, clear letters to print for doctors or friends.'
+              },
+              dict: [['Bold', 'Makes titles thicker and darker.'], ['Align', 'Moves text Left, Center, or Right.'], ['Bullet', 'Adds neat dots to lists.'], ['Template', 'A ready-made starter page you just edit.']],
+              chapters: ['1. Blank Page', '2. Bold Title', '3. Bullet List', '4. Save File'],
+              tags: ['Open Page', 'Click Bold', 'Add Bullets', 'Save File'],
+              scenes: [
+                ['Click Blank Page and type your title.', 'Words appear cleanly on the white sheet.', 'Easy start for any letter or note.'],
+                ['Select your title and press Ctrl+B (Bold).', 'Your heading turns thick and dark.', 'Readers spot the main topic fast.'],
+                ['Click Bullet List for key points.', 'Neat dots line up every item.', 'Lists are easier to scan at a glance.'],
+                ['Press Ctrl+S (Save) when done.', 'Your file is stored safely.', 'You never lose your work!']
+              ],
+              cheats: ['Ctrl + B → Make text Bold', 'Ctrl + Z → Undo a mistake', 'Ctrl + S → Save your work', 'Ctrl + P → Print document'],
+              quiz: [
+                { q: 'You accidentally erased a paragraph. What do you press?', opts: ['Ctrl + Z (Undo)', 'Restart PC', 'Delete'], c: 0, exp: 'Ctrl+Z brings back what you just deleted!' },
+                { q: 'Which button makes a title thick and dark?', opts: ['Bold (B)', 'Zoom Out', 'Page Break'], c: 0, exp: 'Bold highlights titles and headings.' },
+                { q: 'Which shortcut saves your document safely?', opts: ['Ctrl + S', 'Ctrl + X', 'Esc'], c: 0, exp: 'Ctrl+S saves instantly.' }
+              ]
+            },
+            si: {
+              name: 'Word', sub: 'ලිපි සහ සටහන්', win: 'Word — මගේ_ලිපිය.docx',
+              analogy: 'මකනයක් අවශ්‍ය නොවන මැජික් සටහන් පොතක් වැනිය — ඕනෑම වෙලාවක වෙනස් කළ හැක.',
+              personas: { all: 'පිරිසිදු ලිපි සහ සටහන් ලියන්න.', daily: 'නිවාඩු ලිපියක් හෝ ආරාධනා පත්‍රයක් සාදන්න.', student: 'පැවරුම් සහ වගු පිළිවෙලට හදන්න.', work: 'Resume එකක් සාදන්න.', senior: 'ලොකු අකුරින් ලිපි ලියා මුද්‍රණය කරන්න.' },
+              dict: [['Bold', 'මාතෘකා ඝන හා තද කරයි.'], ['Align', 'අකුරු වම, මැද හෝ දකුණට තබයි.'], ['Bullet', 'ලැයිස්තු වලට තිත් එක් කරයි.'], ['Template', 'වෙනස් කළ හැකි සූදානම් පිටුවක්.']],
+              chapters: ['1. හිස් පිටුව', '2. Bold', '3. Bullets', '4. Save'], tags: ['පිටුව', 'Bold', 'Bullets', 'Save'],
+              scenes: [['හිස් පිටුව ක්ලික් කර මාතෘකාව ටයිප් කරන්න.', 'අකුරු පැහැදිලිව දිස්වේ.', 'පහසු ආරම්භයකි.'], ['Ctrl+B ඔබන්න.', 'මාතෘකාව ඝන වේ.', 'ඉක්මනින් කැපී පෙනේ.'], ['Bullet List ක්ලික් කරන්න.', 'ලැයිස්තුව පිළිවෙල වේ.', 'කියවීමට පහසුයි.'], ['Ctrl+S ඔබන්න.', 'ගොනුව සුරැකේ.', 'මහන්සිය ආරක්ෂිතයි!']],
+              cheats: ['Ctrl + B → Bold', 'Ctrl + Z → Undo', 'Ctrl + S → Save', 'Ctrl + P → Print'],
+              quiz: [
+                { q: 'අත්වැරදීමකින් මැකුණොත්?', opts: ['Ctrl + Z (Undo)', 'Restart', 'Delete'], c: 0, exp: 'Ctrl+Z මගින් ආපසු ගනියි!' },
+                { q: 'මාතෘකාව ඝන කරන්නේ?', opts: ['Bold (B)', 'Zoom', 'Break'], c: 0, exp: 'Bold මගින් ඉස්මතු වේ.' },
+                { q: 'සුරැකීමේ (Save) කෙටිමඟ?', opts: ['Ctrl + S', 'Ctrl + X', 'Esc'], c: 0, exp: 'Ctrl+S මගින් සුරකියි.' }
+              ]
+            },
+            ja: {
+              name: 'Word', sub: '手紙・履歴書', win: 'Word — 文書.docx',
+              analogy: '消しゴムがいらない魔法のノート。いつでも直して整えられます。',
+              personas: { all: '手紙・メモ・履歴書がすぐ作れます。', daily: 'お礼状やレシピに。', student: 'レポートや表の整理に。', work: '履歴書や議事録に。', senior: '大きな文字で印刷できます。' },
+              dict: [['Bold', '文字を太く濃くします。'], ['Align', '左・中央・右揃えです。'], ['Bullet', '箇条書きの点をつけます。'], ['Template', 'すぐ使えるひな形です。']],
+              chapters: ['1. 白紙', '2. 太字', '3. 箇条書き', '4. 保存'], tags: ['白紙', '太字', '箇条書き', '保存'],
+              scenes: [['白紙を開いて入力します。', '文字が並びます。', '基本の第一歩。'], ['Ctrl+Bを押します。', '見出しが太くなります。', '読みやすくなります。'], ['箇条書きを押します。', '点が揃います。', '一目でわかります。'], ['Ctrl+Sで保存します。', '安全に記録されます。', '消えずに安心！']],
+              cheats: ['Ctrl + B → 太字', 'Ctrl + Z → 元に戻す', 'Ctrl + S → 保存', 'Ctrl + P → 印刷'],
+              quiz: [
+                { q: '消した文章を戻すには？', opts: ['Ctrl + Z', '電源OFF', 'Delete'], c: 0, exp: 'Ctrl+Zで取り消せます！' },
+                { q: '見出しを太くするには？', opts: ['Bold (B)', '縮小', '改ページ'], c: 0, exp: '太字で見出しが目立ちます。' },
+                { q: '保存するショートカットは？', opts: ['Ctrl + S', 'Ctrl + X', 'Esc'], c: 0, exp: 'Ctrl+Sでこまめに保存。' }
+              ]
+            }
+          }
+        },
+        {
+          id: 'excel', emoji: '📊', color: '#059669', soft: '#ECFDF5', core: true,
+          keycaps: [null, null, null, 'Enter ↵'],
+          cursor: [{ x: '58%', y: '50%' }, { x: '58%', y: '72%' }, { x: '48%', y: '28%' }, { x: '62%', y: '72%' }],
+          lessons: [
+            { title: '1. Cells, Rows & Columns', tasks: ['Click any cell', 'Edit a number', 'Try a Preset Sheet'] },
+            { title: '2. Auto-Sum & Formulas', tasks: ['Click =SUM', 'Try =AVERAGE', 'Try =MAX / =MIN'] },
+            { title: '3. Sort & Live Bar Chart', tasks: ['Sort High→Low', 'Watch Chart update', 'Export Real .csv'] }
+          ],
+          loc: {
+            en: {
+              name: 'Excel', sub: 'Budgets & Charts', win: 'Excel — Smart_Sheet.xlsx',
+              analogy: 'A labeled egg carton with a built-in calculator — edit any number and totals & charts update instantly.',
+              personas: {
+                all: 'Track budgets, lists, totals, and automatic charts.',
+                daily: 'Manage monthly groceries, bills, and savings.',
+                student: 'Track class test marks, averages, and highest scores.',
+                work: 'Organize sales lists, schedules, and CSV exports.',
+                senior: 'Keep a clear large-print bill checklist with auto-totals.'
+              },
+              dict: [['Cell', 'One single box (like B2).'], ['Row', 'Horizontal line (1, 2, 3...).'], ['Column', 'Vertical line (A, B, C...).'], ['Formula', 'Rule starting with "=" that calculates for you.']],
+              chapters: ['1. Enter Numbers', '2. Click Total', '3. Type =SUM', '4. Press Enter'],
+              tags: ['Numbers', 'Click B5', '=SUM(B2:B4)', 'Total: 35'],
+              scenes: [
+                ['Type expenses into B2, B3, and B4.', 'Each value sits in its own cell.', 'Keeps numbers neat.'],
+                ['Click cell B5 at the bottom.', 'The total box is ready.', 'Shows where the answer goes.'],
+                ['Type =SUM(B2:B4) starting with "=".', 'Source cells light up!', 'No calculator needed.'],
+                ['Press Enter to see 35!', 'Updates automatically if edited.', 'Saves time and prevents math errors.']
+              ],
+              cheats: ['Always start formulas with =', '=SUM(B2:B5) → Add all', '=AVERAGE(B2:B5) → Average', '=MAX / =MIN → Highest / Lowest'],
+              quiz: [
+                { q: 'Which symbol MUST start every Excel formula?', opts: ['=', '?', '#'], c: 0, exp: '"=" tells Excel to calculate!' },
+                { q: 'What does =AVERAGE do?', opts: ['Finds the middle average', 'Deletes cells', 'Changes color'], c: 0, exp: 'AVERAGE adds all values and divides by count.' },
+                { q: 'What is one box like B2 called?', opts: ['A Cell', 'A Slide', 'A Prompt'], c: 0, exp: 'Column B + Row 2 = Cell B2.' }
+              ]
+            },
+            si: {
+              name: 'Excel', sub: 'අයවැය සහ ප්‍රස්ථාර', win: 'Excel — වගුව.xlsx',
+              analogy: 'කැල්කියුලේටරයක් සහිත ලේබල් කළ වගුවක් — අංක වෙනස් කළ සැණින් එකතුව හා ප්‍රස්ථාරය වෙනස් වේ.',
+              personas: { all: 'අයවැය, ලකුණු සහ ප්‍රස්ථාර පහසුවෙන් හදන්න.', daily: 'මාසික වියදම් ගණන් බලන්න.', student: 'විභාග ලකුණු සාමාන්‍යය සොයන්න.', work: 'CSV ගොනු Export කරන්න.', senior: 'බිල්පත් ලැයිස්තු පැහැදිලිව තබාගන්න.' },
+              dict: [['Cell', 'B2 වැනි එක් කුඩා කොටුවක්.'], ['Row', 'තිරස් පේළියක් (1, 2, 3...).'], ['Column', 'සිරස් තීරුවක් (A, B, C...).'], ['Formula', '"=" වලින් පටන් ගන්නා ගණිත රීතියක්.']],
+              chapters: ['1. අංක', '2. B5', '3. =SUM', '4. Enter'], tags: ['අංක', 'B5', '=SUM', '35'],
+              scenes: [['B2–B4 වලට අංක ලියන්න.', 'කොටු වල පිළිවෙලට රැඳේ.', 'පහසුයි.'], ['B5 තෝරන්න.', 'එකතු කොටුව සූදානම්.', 'පැහැදිලියි.'], ['=SUM(B2:B4) ලියන්න.', 'කොටු දිලිසේ.', 'වේගවත්!'], ['Enter ඔබන්න.', '35 පෙන්වයි.', 'ස්වයංක්‍රීයයි!']],
+              cheats: ['සූත්‍ර "=" වලින් අරඹන්න', '=SUM() → එකතුව', '=AVERAGE() → සාමාන්‍යය', '=MAX / =MIN → වැඩිම / අඩුම'],
+              quiz: [
+                { q: 'Excel සූත්‍රයක් අරඹන සලකුණ?', opts: ['=', '?', '#'], c: 0, exp: '"=" මගින් ගණනය අරඹයි.' },
+                { q: '=AVERAGE කරන්නේ කුමක්ද?', opts: ['සාමාන්‍යය සොයයි', 'මකයි', 'වර්ණ කරයි'], c: 0, exp: 'සියල්ල එකතු කර ගණනින් බෙදයි.' },
+                { q: 'B2 වැනි කොටුවක නම?', opts: ['Cell', 'Slide', 'Prompt'], c: 0, exp: 'සෑම කොටුවක්ම Cell එකකි.' }
+              ]
+            },
+            ja: {
+              name: 'Excel', sub: '家計簿・グラフ', win: 'Excel — 表計算.xlsx',
+              analogy: '電卓とグラフが付いた便利な表。数字を変えるだけで全部自動更新されます。',
+              personas: { all: '家計簿・成績表・グラフを自動作成。', daily: '毎月の食費や光熱費に。', student: 'テストの平均点・最高点に。', work: 'CSV出力して共有。', senior: '支払リストを見やすく管理。' },
+              dict: [['Cell', 'B2のような1つのマス。'], ['Row', '横一列の行（1,2,3...）。'], ['Column', '縦一列の列（A,B,C...）。'], ['Formula', '「=」で始まる自動計算式。']],
+              chapters: ['1. 数字', '2. B5', '3. =SUM', '4. Enter'], tags: ['数字', 'B5', '=SUM', '35'],
+              scenes: [['B2〜B4に数字入力。', 'マスに並びます。', '整理できます。'], ['B5を選びます。', '合計セル選択。', '準備OK。'], ['=SUM(B2:B4)入力。', '範囲が光ります。', '電卓不要。'], ['Enterで35表示！', '自動再計算されます。', 'ミスを防げます。']],
+              cheats: ['式は必ず = から', '=SUM() → 合計', '=AVERAGE() → 平均', '=MAX / =MIN → 最大/最小'],
+              quiz: [
+                { q: '数式の最初はどの記号？', opts: ['=', '?', '#'], c: 0, exp: '「=」で計算が始まります。' },
+                { q: '=AVERAGEの働きは？', opts: ['平均を出す', '消す', '色を変える'], c: 0, exp: '合計÷個数で平均が出ます。' },
+                { q: '1つのマス目の名前は？', opts: ['セル (Cell)', 'スライド', 'プロンプト'], c: 0, exp: 'B列2行目はセルB2です。' }
+              ]
+            }
+          }
+        },
+        {
+          id: 'powerpoint', emoji: '🎨', color: '#EA580C', soft: '#FFF7ED', core: true,
+          keycaps: [null, null, null, 'F5'],
+          cursor: [{ x: '50%', y: '56%' }, { x: '28%', y: '28%' }, { x: '56%', y: '28%' }, { x: '78%', y: '28%' }],
+          lessons: [
+            { title: '1. Titles & Layouts', tasks: ['Edit slide Title', 'Switch Layout', 'Keep 3 bullets'] },
+            { title: '2. Colors, Icons & Slides', tasks: ['Pick Theme color', 'Add an Icon', 'Click + Add Slide'] },
+            { title: '3. Slideshow (F5)', tasks: ['Reorder slides', 'Press F5 Slideshow', 'Use Arrow keys'] }
+          ],
+          loc: {
+            en: {
+              name: 'PowerPoint', sub: 'Slides & Presentations', win: 'PowerPoint — Deck.pptx',
+              analogy: 'Digital poster cards you flip through one by one to explain an idea clearly.',
+              personas: { all: 'Turn ideas into clean colorful slideshows.', daily: 'Birthday or travel photo presentations.', student: 'Confident class talks with 5 easy slides.', work: 'Clear project decks for team meetings.', senior: 'Big-text family photo albums.' },
+              dict: [['Slide', 'One single poster card page.'], ['Layout', 'Where title & bullets sit on a slide.'], ['Theme', 'Matching color style across all slides.'], ['F5', 'Starts full-screen Slideshow mode.']],
+              chapters: ['1. Write Title', '2. + New Slide', '3. Pick Theme', '4. Present (F5)'],
+              tags: ['Title', '+ Slide', 'Theme', 'F5'],
+              scenes: [['Type a clear title on Slide 1.', 'Looks neat right away.', 'Sets your topic.'], ['Click + New Slide for page 2.', 'Adds a fresh card.', '1 idea per slide!'], ['Pick a matching color theme.', 'All slides match.', 'Easy to read.'], ['Press F5 to present full-screen.', 'Fills the whole screen!', 'Everyone can see clearly.']],
+              cheats: ['1 idea per slide', 'Max 3 short bullets', 'Use 1 matching color theme', 'F5 → Full-Screen Slideshow'],
+              quiz: [
+                { q: 'Which key starts full-screen Slideshow?', opts: ['F5', 'F1', 'Esc'], c: 0, exp: 'F5 launches presentation mode!' },
+                { q: 'How many bullet points fit best per slide?', opts: ['3 short bullets', '20 tiny lines', 'Zero spacing'], c: 0, exp: 'Short slides are easiest to read.' },
+                { q: 'What is one page in PowerPoint called?', opts: ['A Slide', 'A Cell', 'A Bug'], c: 0, exp: 'Each card is a Slide.' }
+              ]
+            },
+            si: {
+              name: 'PowerPoint', sub: 'ස්ලයිඩ් සහ ඉදිරිපත්', win: 'PowerPoint — ඉදිරිපත්.pptx',
+              analogy: 'එකින් එක පෙන්වන ඩිජිටල් පෝස්ටර් කාඩ්පත් වැනිය.',
+              personas: { all: 'වර්ණවත් ස්ලයිඩ් පහසුවෙන් සාදන්න.', daily: 'චාරිකා හෝ උපන්දින ඇල්බම.', student: 'පන්ති ඉදිරිපත් කිරීම්.', work: 'රැස්වීම් සඳහා ව්‍යාපෘති.', senior: 'ලොකු අකුරින් පවුලේ ඡායාරූප.' },
+              dict: [['Slide', 'එක් පෝස්ටර් පිටුවක්.'], ['Layout', 'පෙළ පිහිටන ආකාරය.'], ['Theme', 'ගැලපෙන වර්ණ රටාව.'], ['F5', 'පූර්ණ තිර Slideshow අරඹයි.']],
+              chapters: ['1. මාතෘකාව', '2. + ස්ලයිඩ්', '3. වර්ණය', '4. F5'], tags: ['මාතෘකාව', '+ Slide', 'Theme', 'F5'],
+              scenes: [['මාතෘකාව ලියන්න.', 'මුල් පිටුව පැහැදිලියි.', 'ආරම්භය සුන්දරයි.'], ['+ New Slide ඔබන්න.', 'නව පිටුවක් එක් වේ.', '1 අදහසක්!'], ['වර්ණ තේමාව තෝරන්න.', 'ලස්සනට ගැලපේ.', 'කියවන්න පහසුයි.'], ['F5 ඔබන්න.', 'පූර්ණ තිරයට එයි!', 'සැමට පෙනේ.']],
+              cheats: ['1 ස්ලයිඩය = 1 අදහස', 'කෙටි කරුණු 3', 'එකම තේමාව', 'F5 → Slideshow'],
+              quiz: [
+                { q: 'Slideshow අරඹන යතුර?', opts: ['F5', 'F1', 'Esc'], c: 0, exp: 'F5 ඔබන්න!' },
+                { q: 'හොඳම කරුණු ගණන?', opts: ['කෙටි කරුණු 3', 'පේළි 20', 'ඉඩ නැතිව'], c: 0, exp: 'කෙටි ස්ලයිඩ් පහසුයි.' },
+                { q: 'එක් පිටුවක නම?', opts: ['Slide', 'Cell', 'Bug'], c: 0, exp: 'Slide එකකි.' }
+              ]
+            },
+            ja: {
+              name: 'PowerPoint', sub: 'スライド・発表', win: 'PowerPoint — 発表.pptx',
+              analogy: 'お話やアイデアを1枚ずつ見せる「デジタル紙芝居」です。',
+              personas: { all: '見やすいスライドがすぐ作れます。', daily: '旅行や誕生日のアルバムに。', student: '授業の発表に。', work: '会議の資料に。', senior: '大きな文字の写真集に。' },
+              dict: [['Slide', '発表の1ページ（カード）。'], ['Layout', '文字や項目の配置。'], ['Theme', '全体の統一カラー。'], ['F5', '全画面で再生開始。']],
+              chapters: ['1. タイトル', '2. + 追加', '3. テーマ', '4. F5再生'], tags: ['タイトル', '+ 追加', 'テーマ', 'F5'],
+              scenes: [['タイトル入力。', '表紙が完成。', 'テーマが伝わります。'], ['+ 追加で2枚目。', 'カードが増えます。', '1枚1話題！'], ['色テーマ選択。', '統一感UP。', '見やすいです。'], ['F5で全画面。', '大きく表示！', 'みんな見やすい。']],
+              cheats: ['1枚に1テーマ', '箇条書きは3つまで', '色は1テーマで統一', 'F5 → 全画面再生'],
+              quiz: [
+                { q: '全画面再生を始めるキーは？', opts: ['F5', 'F1', 'Esc'], c: 0, exp: 'F5キーです！' },
+                { q: '1枚に適した箇条書きは？', opts: ['短い3つ', '細かい20行', '余白なし'], c: 0, exp: '短いほど伝わります。' },
+                { q: '1ページの呼び名は？', opts: ['スライド', 'セル', 'バグ'], c: 0, exp: 'スライドです。' }
+              ]
+            }
+          }
+        },
+        {
+          id: 'python', emoji: '🐍', color: '#7C3AED', soft: '#F5F3FF', core: false,
+          keycaps: [null, null, '▶ Run', null],
+          cursor: [{ x: '38%', y: '44%' }, { x: '44%', y: '56%' }, { x: '76%', y: '28%' }, { x: '48%', y: '76%' }],
+          lessons: [
+            { title: '1. Say Hello (print)', tasks: ['Try Greeting preset', 'Click ▶ Run'] },
+            { title: '2. Data Boxes (Variables)', tasks: ['Edit input name', 'Read line-by-line guide'] },
+            { title: '3. Math & Decisions', tasks: ['Try Split Bill', 'Try Age / PW Check'] }
+          ],
+          loc: {
+            en: {
+              name: 'Python', sub: 'Starter Coding', win: 'Python — hello.py',
+              analogy: 'A clear cooking recipe that the computer follows step by step from top to bottom.',
+              personas: { all: 'Learn how apps think with simple commands.', daily: 'Mini bill splitter & age calculators.', student: 'Friendly first step into coding.', work: 'Understand automation basics.', senior: 'Fun, calm brain puzzle!' },
+              dict: [['print()', 'Shows a message on screen.'], ['Variable', 'A labeled box holding data.'], ['Bug', 'A small typo you easily fix.'], ['if', 'Lets code make a simple choice.']],
+              chapters: ['1. Variable', '2. print()', '3. Run', '4. Output'], tags: ['name', 'print()', '▶ Run', 'Hello!'],
+              scenes: [['Store name = "Maya".', 'Computer remembers it.', 'Easy to reuse.'], ['Write print("Hello " + name).', 'Ready to talk.', 'Shows text.'], ['Click ▶ Run.', 'Reads top to bottom.', 'Step by step.'], ['See "Hello Maya!"', 'Success!', 'First app done.']],
+              cheats: ['print("Hi") → Show text', 'name = "Maya" → Store data', 'Text goes in "quotes"', 'if age >= 18: → Decision'],
+              quiz: [
+                { q: 'Which command displays text on screen?', opts: ['print()', 'show()', 'loud()'], c: 0, exp: 'print() displays your message.' },
+                { q: 'What is name = "Maya"?', opts: ['A variable (data box)', 'A virus', 'A bug'], c: 0, exp: 'Variables store words or numbers.' },
+                { q: 'What is a "Bug" in code?', opts: ['A small typo/mistake', 'An insect', 'A password'], c: 0, exp: 'Bugs are normal and easy to fix!' }
+              ]
+            },
+            si: { name: 'Python', sub: 'මූලික කේතනය', win: 'Python — hello.py', analogy: 'ඉවුම්-පිහුම් වට්ටෝරුවක් වැනිය.', personas: { all: 'සරල කේත ඉගෙන ගන්න.', daily: 'බිල් බෙදීම.', student: 'කේතන ආරම්භය.', work: 'ස්වයංක්‍රීයකරණය.', senior: 'මනසට ව්‍යායාමයක්!' }, dict: [['print()', 'තිරයේ පෙන්වයි.'], ['Variable', 'දත්ත පෙට්ටියක්.'], ['Bug', 'කුඩා වැරැද්දක්.'], ['if', 'තීරණයක් ගනී.']], chapters: ['1. Variable', '2. print()', '3. Run', '4. Output'], tags: ['name', 'print()', 'Run', 'Hello!'], scenes: [['name = "Maya"', 'මතක තබයි.', 'පහසුයි.'], ['print()', 'සූදානම්.', 'පෙන්වයි.'], ['Run ඔබන්න.', 'පිළිවෙලට.', 'වේගවත්.'], ['Hello Maya!', 'සාර්ථකයි!', 'නියමයි!']], cheats: ['print("Hi") → පෙන්වන්න', 'name = "Maya" → ගබඩා', '" " තුළ අකුරු', 'Bug සාමාන්‍යයි'], quiz: [{ q: 'පෙළ පෙන්වන්නේ?', opts: ['print()', 'show()', 'loud()'], c: 0, exp: 'print()!' }, { q: 'Variable යනු?', opts: ['දත්ත පෙට්ටියක්', 'වෛරස්', 'Bug'], c: 0, exp: 'දත්ත ගබඩා කරයි.' }, { q: 'Bug යනු?', opts: ['කුඩා වැරැද්දක්', 'කෘමියෙක්', 'මුරපද'], c: 0, exp: 'නිවැරදි කළ හැක!' }] },
+            ja: { name: 'Python', sub: 'プログラミング入門', win: 'Python — hello.py', analogy: 'パソコンが上から読む「料理レシピ」です。', personas: { all: '命令の仕組みがわかります。', daily: '割り勘計算など。', student: 'コーディング第一歩。', work: '自動化の基礎。', senior: '脳トレ感覚で！' }, dict: [['print()', '画面に表示。'], ['Variable', 'データの箱。'], ['Bug', '小さな間違い。'], ['if', '条件で分ける。']], chapters: ['1. 変数', '2. print()', '3. 実行', '4. 結果'], tags: ['name', 'print()', 'Run', 'Hello!'], scenes: [['name = "Maya"', '覚えます。', '再利用OK。'], ['print()を書く。', '準備OK。', '表示命令。'], ['Runを押す。', '順に実行。', '正確です。'], ['Hello Maya!', '成功！', '第一歩！']], cheats: ['print("Hi") → 表示', 'name = "Maya" → 変数', '文字は " " で囲む', 'エラーは読めば直せる'], quiz: [{ q: '画面に出す命令は？', opts: ['print()', 'show()', 'loud()'], c: 0, exp: 'print()です！' }, { q: '変数は何？', opts: ['データの箱', 'ウイルス', '故障'], c: 0, exp: '値を保存します。' }, { q: 'バグとは？', opts: ['小さな間違い', '虫', 'パスワード'], c: 0, exp: '直せば大丈夫！' }] }
+          }
+        },
+        {
+          id: 'safety', emoji: '🛡️', color: '#0D9488', soft: '#F0FDFA', core: false,
+          keycaps: [null, null, null, '2FA: ON'],
+          cursor: [{ x: '34%', y: '34%' }, { x: '48%', y: '58%' }, { x: '56%', y: '62%' }, { x: '68%', y: '60%' }],
+          lessons: [
+            { title: '1. Strong Passwords', tasks: ['Test a password', 'Aim for Green bar'] },
+            { title: '2. Spot Scam Messages', tasks: ['Check 4 detective cards', 'Spot urgent traps'] },
+            { title: '3. Safe Links & 2FA', tasks: ['Check https://', 'Never share OTP'] }
+          ],
+          loc: {
+            en: {
+              name: 'Internet Safety', sub: 'Spot Scams & Stay Safe', win: 'Safety Shield',
+              analogy: 'Locking your front door and checking who knocks before opening.',
+              personas: { all: 'Spot scams & protect accounts.', daily: 'Catch fake delivery SMS traps.', student: 'Protect game & social accounts.', work: 'Avoid phishing emails.', senior: 'Pause 5 sec on scary popups!' },
+              dict: [['Phishing', 'Fake message stealing info.'], ['OTP', 'Secret 6-digit login code.'], ['2FA', 'Extra phone code safety lock.'], ['HTTPS', 'Padlock icon for safer sites.']],
+              chapters: ['1. HTTPS', '2. Fake Link', '3. Strong Pass', '4. 2FA ON'], tags: ['https://', 'Scam!', 'Pass', '2FA'],
+              scenes: [['Check padlock + https://.', 'Encrypted link.', 'Safer Wi-Fi use.'], ['Spot bank-alert-99.xyz.', 'Fake domain!', 'Pause 5 sec.'], ['Use Blue!Coffee#2026.', 'Strong passphrase.', 'Hard to guess.'], ['Turn ON 2FA.', 'Blocks strangers.', 'Extra shield!']],
+              cheats: ['Pause 5 sec on urgent messages', 'Never share OTP / PIN codes', 'Use 3-word passphrases', 'Always enable 2FA'],
+              quiz: [
+                { q: 'Urgent text: "Account closes! Click .xyz link!"', opts: ['Pause & DO NOT click', 'Click fast', 'Send OTP'], c: 0, exp: 'Fear & urgency = classic scam!' },
+                { q: 'Strongest password?', opts: ['Blue!Coffee#2026', '123456', 'password'], c: 0, exp: 'Long with symbols wins.' },
+                { q: 'Ever share your 6-digit OTP code?', opts: ['Never!', 'Sometimes', 'Yes'], c: 0, exp: 'Real banks never ask for OTP.' }
+              ]
+            },
+            si: { name: 'අන්තර්ජාල ආරක්ෂාව', sub: 'වංචා හඳුනාගන්න', win: 'ආරක්ෂණ පලිහ', analogy: 'දොර විවෘත කිරීමට පෙර බැලීම වැනිය.', personas: { all: 'ගිණුම් රැකගන්න.', daily: 'ව්‍යාජ SMS අල්ලන්න.', student: 'ගේම් ගිණුම් රකින්න.', work: 'ඊමේල් වංචා වළකන්න.', senior: 'කලබල නොවන්න!' }, dict: [['Phishing', 'ව්‍යාජ පණිවිඩ.'], ['OTP', 'රහස් අංක 6.'], ['2FA', 'දෙවන අගුළ.'], ['HTTPS', 'ආරක්ෂිත සබැඳිය.']], chapters: ['1. HTTPS', '2. වංචා', '3. මුරපද', '4. 2FA'], tags: ['https://', 'වංචා!', 'Pass', '2FA'], scenes: [['https:// බලන්න.', 'ආරක්ෂිතයි.', 'හොඳයි.'], ['ව්‍යාජ ලින්ක්.', 'ක්ලික් එපා!', 'නතර වන්න.'], ['දිගු මුරපද.', 'ශක්තිමත්.', 'ආරක්ෂිතයි.'], ['2FA ON.', 'වැඩි ආරක්ෂාව.', 'සුරක්ෂිතයි!']], cheats: ['තත්පර 5 ක් නවතින්න', 'OTP නොදෙන්න', 'වචන 3 මුරපද', '2FA ON'], quiz: [{ q: 'හදිසි .xyz ලින්ක්?', opts: ['ක්ලික් නොකරන්න', 'ක්ලික් කරන්න', 'OTP යවන්න'], c: 0, exp: 'වංචාවකි!' }, { q: 'ශක්තිමත්ම මුරපදය?', opts: ['Blue!Coffee#2026', '123456', 'password'], c: 0, exp: 'දිගු මුරපද.' }, { q: 'OTP දිය යුතුද?', opts: ['කිසිවිටෙක නැත!', 'ඔව්', 'සමහර විට'], c: 0, exp: 'කිසිවිටෙක නැත.' }] },
+            ja: { name: 'ネット安全', sub: '詐欺対策', win: 'セキュリティ', analogy: '玄関に鍵をかけて確認するのと同じです。', personas: { all: '詐欺を見抜いて守る。', daily: '偽SMS対策。', student: 'SNS保護。', work: '偽メール防止。', senior: '焦らず5秒確認！' }, dict: [['Phishing', 'なりすまし詐欺。'], ['OTP', '秘密の6桁コード。'], ['2FA', '2段階認証。'], ['HTTPS', '安全な暗号通信。']], chapters: ['1. HTTPS', '2. 偽リンク', '3. パスワード', '4. 2FA'], tags: ['https://', '詐欺!', 'Pass', '2FA'], scenes: [['鍵マーク確認。', '暗号化済み。', '安全。'], ['.xyzリンク注意。', '偽サイト！', '押さない。'], ['長く設定。', '安全度UP。', '推測困難。'], ['2FAをON。', '二重の鍵。', '安心！']], cheats: ['5秒止まって確認', 'OTPは教えない', '長いパスフレーズ', '2FAをON'], quiz: [{ q: '急がせる.xyzリンクは？', opts: ['押さない', 'すぐ押す', 'OTP送信'], c: 0, exp: '詐欺のサイン！' }, { q: '一番強いのは？', opts: ['Blue!Coffee#2026', '123456', 'password'], c: 0, exp: '長く記号入り。' }, { q: 'OTPを教えていい？', opts: ['絶対にダメ！', '時々OK', 'はい'], c: 0, exp: '絶対にダメです。' }] }
+          }
+        },
+        {
+          id: 'ai', emoji: '✨', color: '#DB2777', soft: '#FDF2F8', core: false,
+          keycaps: [null, null, 'Enter ↵', null],
+          cursor: [{ x: '36%', y: '48%' }, { x: '48%', y: '56%' }, { x: '72%', y: '56%' }, { x: '50%', y: '78%' }],
+          lessons: [
+            { title: '1. What AI Is', tasks: ['Compare Weak vs Smart'] },
+            { title: '2. Write Clear Prompts', tasks: ['Pick Goal & Topic', 'Copy Prompt'] },
+            { title: '3. Fact-Check & Privacy', tasks: ['Read Golden Rule'] }
+          ],
+          loc: {
+            en: {
+              name: 'Basic AI', sub: 'Use AI Smartly', win: 'AI Prompt Studio',
+              analogy: 'A fast assistant great at drafts who sometimes guesses wrong — always double-check!',
+              personas: { all: 'Ask clearly & stay private.', daily: 'Meal plans & summaries.', student: '3-bullet study helpers.', work: 'Draft polite emails.', senior: 'Explain hard words simply.' },
+              dict: [['Prompt', 'Your question to AI.'], ['Fact-Check', 'Verify with trusted sources.'], ['Privacy', 'Never share passwords/IDs.'], ['Mistake', 'AI can guess wrong!']],
+              chapters: ['1. Weak', '2. Smart', '3. Reply', '4. Check'], tags: ['Vague', 'Clear', 'Enter', 'Verify!'],
+              scenes: [['"help me" is vague.', 'Generic reply.', 'Be specific.'], ['Add Goal + Audience.', 'Clear request!', 'Better help.'], ['Get 3 clean bullets.', 'Easy to read.', 'Saves time.'], ['Verify & stay private.', 'No passwords!', 'You are the boss.']],
+              cheats: ['Goal + Audience + Format', 'Never share passwords or IDs', 'Always fact-check info', 'Ask "explain for a beginner"'],
+              quiz: [
+                { q: 'Never type into AI chat?', opts: ['Passwords & bank numbers', 'Recipes', 'Study notes'], c: 0, exp: 'Protect private data!' },
+                { q: 'Can AI guess wrong confidently?', opts: ['Yes — double-check', 'Never', 'Only Mondays'], c: 0, exp: 'Always verify important facts.' },
+                { q: 'Clearer prompt?', opts: ['Explain Wi-Fi in 3 bullets', 'wifi', 'help'], c: 0, exp: 'Specific prompts get best answers!' }
+              ]
+            },
+            si: { name: 'මූලික AI දැනුම', sub: 'AI ආරක්ෂිත භාවිතය', win: 'AI Prompt පිටිය', analogy: 'වේගවත් සහායකයෙක් — නමුත් නැවත පරීක්ෂා කරන්න.', personas: { all: 'පැහැදිලි ප්‍රශ්න අසන්න.', daily: 'ආහාර සැලසුම්.', student: 'කෙටි සාරාංශ.', work: 'ඊමේල් කෙටුම්පත්.', senior: 'සරල පැහැදිලි කිරීම්.' }, dict: [['Prompt', 'ඔබේ ප්‍රශ්නය.'], ['Fact-Check', 'නැවත පරීක්ෂා.'], ['Privacy', 'මුරපද එපා.'], ['Mistake', 'වැරදි විය හැක!']], chapters: ['1. දුර්වල', '2. හොඳ', '3. පිළිතුර', '4. පරීක්ෂා'], tags: ['අපැහැදිලි', 'පැහැදිලි', 'Enter', 'Check!'], scenes: [['help me අපැහැදිලියි.', 'සාමාන්‍යයි.', 'විස්තර දෙන්න.'], ['ඉලක්කය එක් කරන්න.', 'හොඳයි!', 'පැහැදිලියි.'], ['කරුණු 3 ක්.', 'කියවන්න පහසුයි.', 'වේගවත්.'], ['නැවත පරීක්ෂා.', 'මුරපද එපා!', 'ආරක්ෂිතයි.']], cheats: ['ඉලක්කය + ආකෘතිය', 'මුරපද එපා', 'තහවුරු කරන්න', 'සරලව අසන්න'], quiz: [{ q: 'AI වෙත නොදිය යුත්තේ?', opts: ['මුරපද', 'වට්ටෝරු', 'පාඩම්'], c: 0, exp: 'පෞද්ගලික දත්ත රකින්න!' }, { q: 'AI වැරදි විය හැකිද?', opts: ['ඔව්', 'නැත', 'සඳුදා පමණි'], c: 0, exp: 'නැවත පරීක්ෂා කරන්න.' }, { q: 'හොඳම Prompt?', opts: ['Wi-Fi කරුණු 3', 'wifi', 'help'], c: 0, exp: 'පැහැදිලිව අසන්න!' }] },
+            ja: { name: 'AI のきほん', sub: '安全に使う', win: 'AIスタジオ', analogy: '下書きが得意な助手。時々まちがえるので確認必須。', personas: { all: '具体的に聞いて時短。', daily: '献立や要約。', student: '3行まとめ復習。', work: '丁寧なメール下書き。', senior: 'やさしい言葉で説明。' }, dict: [['Prompt', 'AIへの質問。'], ['Fact-Check', '事実確認。'], ['Privacy', '個人情報NG。'], ['Mistake', '間違いもある！']], chapters: ['1. あいまい', '2. 良い質問', '3. 回答', '4. 確認'], tags: ['あいまい', '具体的', 'Enter', '確認!'], scenes: [['「助けて」は曖昧。', 'ぼんやり回答。', '具体的に。'], ['目的＋形式。', '的確！', '便利。'], ['3点まとめ。', '読みやすい。', '時短。'], ['個人情報NG。', '必ず確認！', 'あなたが主役。']], cheats: ['目的＋誰向け＋形式', '個人情報絶対NG', '重要事項は確認', '「初心者向けに」と添える'], quiz: [{ q: '入力NGは？', opts: ['パスワード・口座番号', 'レシピ', '勉強テーマ'], c: 0, exp: '個人情報は守りましょう！' }, { q: 'AIは間違う？', opts: ['はい・確認する', '絶対にない', '月曜だけ'], c: 0, exp: '必ず事実確認を。' }, { q: '良い質問は？', opts: ['Wi-Fiを3点で説明', 'wifi', 'help'], c: 0, exp: '具体的が一番！' }] }
+          }
+        }
+      ];
+      SKILLS.forEach((sk) => LANGUAGES.forEach((l) => { if (!sk.loc[l.code]) sk.loc[l.code] = sk.loc.en; }));
+
+      const WORD_TPLS = {
+        blank: '<h2 style="margin:0 0 8px;">My Document Title</h2><p>Start typing your message here. Try clicking Bold, Colors, Center Align, or Insert Table above!</p>',
+        letter: '<h2 style="margin:0 0 8px;">Leave Request Letter</h2><p>Dear Teacher / Manager,</p><p>I kindly request leave tomorrow for a family appointment. I will catch up on all work promptly.</p><p>Sincerely,<br/><strong>Alex</strong></p>',
+        resume: '<h2 style="margin:0 0 4px;">ALEX TANAKA</h2><p style="margin:0 0 8px;color:#475569;">Email: alex@example.com • Tokyo</p><p><strong>Key Skills</strong></p><ul><li>Microsoft Word, Excel &amp; PowerPoint</li><li>Friendly Teamwork &amp; Communication</li></ul>',
+        homework: '<h2 style="margin:0 0 6px;">Homework Sheet: Solar System</h2><p><strong>Student Name:</strong> Alex &nbsp;|&nbsp; <strong>Date:</strong> Dec 2026</p><ul><li>Mercury is the closest planet to the Sun.</li><li>Earth is our home planet with liquid water.</li></ul>'
+      };
+
+      const EXCEL_PRESETS = {
+        budget: { name: 'Monthly Budget', rows: [['Food & Groceries', 120], ['Bus / Train', 45], ['Phone / Bills', 35], ['Books & Extras', 25]] },
+        marks: { name: 'Class Test Marks', rows: [['Math', 88], ['English', 92], ['Science', 79], ['History', 85]] },
+        grocery: { name: 'Grocery List', rows: [['Rice & Bread', 18], ['Fruits & Veg', 24], ['Milk & Eggs', 12], ['Tea & Snacks', 15]] }
+      };
+
+      const DEFAULT_SLIDES = [
+        { layout: 'cover', title: 'My First Presentation', sub: 'Created easily with BYTEBUDDY', b1: 'Clean & simple design', b2: 'Big easy-to-read words', b3: 'Ready for any audience', icon: '🎯', theme: '#EA580C', note: 'Smile, say hello, and introduce your topic in one sentence.' },
+        { layout: 'points', title: 'Why This Matters', sub: 'Main problem solved', b1: 'Saves time every day', b2: 'Easy for anyone to learn', b3: 'Works on home & work PCs', icon: '💡', theme: '#2563EB', note: 'Share one short reason why your audience should care.' },
+        { layout: 'points', title: 'Three Key Points', sub: 'Keep it short', b1: 'Step 1: Start small', b2: 'Step 2: Practice daily', b3: 'Step 3: Enjoy your progress', icon: '✅', theme: '#059669', note: 'Count 1-2-3 on your fingers while reading each bullet.' },
+        { layout: 'highlight', title: 'Real Example', sub: 'Before vs. After', b1: 'Before: Felt confusing', b2: 'After: Clear & confident!', b3: 'You can do it too!', icon: '📈', theme: '#7C3AED', note: 'Stories and examples are what people remember most.' },
+        { layout: 'cover', title: 'Thank You!', sub: 'Any questions?', b1: 'Practice makes progress', b2: 'Share with a friend', b3: 'Have a wonderful day!', icon: '🌍', theme: '#0D9488', note: 'Thank everyone for listening and pause for questions.' }
+      ];
+
+      const saved = loadState();
+      const state = {
+        lang: saved.lang && UI[saved.lang] ? saved.lang : 'en',
+        skill: saved.skill || 'word',
+        persona: saved.persona || 'all',
+        lessonIdx: 0,
+        dictIdx: 0,
+        scene: 0,
+        playing: true,
+        speed: 1,
+        voice: false,
+        theme: saved.theme || 'bright',
+        fontSize: saved.fontSize || 16,
+        stars: saved.stars || {},
+        quizAns: {},
+        studentName: saved.studentName || '',
+        wordDone: {},
+        wordHtml: WORD_TPLS.letter,
+        xlPreset: 'budget',
+        xlRows: JSON.parse(JSON.stringify(EXCEL_PRESETS.budget.rows)),
+        xlActive: [0, 1],
+        xlFormula: 'SUM',
+        slides: JSON.parse(JSON.stringify(DEFAULT_SLIDES)),
+        slideIdx: 0,
+        showIdx: 0,
+        pyPreset: 'greet',
+        pyIn1: 'Maya',
+        pyIn2: '4',
+        safePw: '',
+        scamAns: {},
+        aiMode: 'smart',
+        aiGoal: 'Explain Wi-Fi simply',
+        aiTopic: 'a complete beginner',
+        aiFmt: '3 short bullet points',
+        qaSearch: '',
+        qaCat: 'all',
+        notes: [
+          { cat: 'basics', color: '#FEF3C7', q: 'Am I too old to start learning computers?', a: 'Never! Everyone starts with the same 5 basics: click, double-click, right-click, scroll, and Ctrl+Z.', kw: 'age senior beginner first time start learn' },
+          { cat: 'basics', color: '#FEF3C7', q: 'What if I delete my file or make a mistake?', a: 'Press Ctrl + Z immediately to undo your last step. In this academy you can practice safely without breaking anything!', kw: 'delete mistake undo ctrl+z break safe recycle' },
+          { cat: 'word', color: '#DBEAFE', q: 'How do I save or undo in Microsoft Word?', a: 'Press Ctrl + S to save your document safely, and press Ctrl + Z to undo any accidental edit.', kw: 'word save undo ctrl+s ctrl+z document letter' },
+          { cat: 'word', color: '#DBEAFE', q: 'How do I make text bold in Word?', a: 'Highlight the words you want to stand out, then click the Bold (B) button or press Ctrl + B.', kw: 'word bold title heading ctrl+b thick dark' },
+          { cat: 'excel', color: '#DCFCE7', q: 'Do I need to memorize Excel formulas?', a: 'No! Tap =SUM, =AVERAGE, or =MAX inside the Excel Mini-Lab and read the yellow plain-English explainer.', kw: 'excel memorize formulas help remember easy' },
+          { cat: 'excel', color: '#DCFCE7', q: 'How do I add numbers in Excel?', a: 'Always start with the "=" sign and type =SUM(B2:B5), then press Enter to calculate the total automatically.', kw: 'excel add sum total numbers math =sum' },
+          { cat: 'powerpoint', color: '#FFEDD5', q: 'How many slides should a presentation have?', a: 'Start with 5 simple slides: Title, Main Idea, 3 Short Points, Example, and Thank You!', kw: 'powerpoint slides how many count structure presentation' },
+          { cat: 'powerpoint', color: '#FFEDD5', q: 'How do I start a PowerPoint slideshow?', a: 'Press the F5 key on your keyboard or click "Start Slideshow (F5)" to view your slides full-screen.', kw: 'powerpoint slideshow present f5 fullscreen start' },
+          { cat: 'python', color: '#EDE9FE', q: 'What is a variable in Python?', a: 'A variable is like a labeled box that stores a word or number so you can reuse it later, like name = "Maya".', kw: 'python variable box data store coding' },
+          { cat: 'python', color: '#EDE9FE', q: 'What if Python shows an error message?', a: 'Errors (bugs) are totally normal! Usually it is a tiny typo or missing quote mark—read the message and fix that line.', kw: 'python error bug mistake fix typo' },
+          { cat: 'safety', color: '#CCFBF1', q: 'Is it safe to click delivery SMS links?', a: 'Pause 5 seconds! Scam texts often use urgent warnings and strange domains like .xyz. Check the official website instead.', kw: 'safety sms delivery link scam phishing xyz' },
+          { cat: 'safety', color: '#CCFBF1', q: 'What makes a strong password?', a: 'Use a long passphrase with uppercase, lowercase, numbers, and symbols—like Blue!Coffee#2026—and turn on 2FA.', kw: 'safety password strong passphrase 2fa secure' },
+          { cat: 'ai', color: '#FCE7F3', q: 'Can AI lie or guess wrong?', a: 'Yes! AI can sound confident even when it guesses wrong. Always double-check important facts with trusted sources.', kw: 'ai lie wrong hallucination fact check verify' },
+          { cat: 'ai', color: '#FCE7F3', q: 'What should I never share with AI?', a: 'Never type passwords, bank account numbers, secret OTP codes, or private ID numbers into any AI chat.', kw: 'ai privacy share secret password bank id otp' }
+        ]
+      };
+
+      let timer = null;
+      const t = () => UI[state.lang] || UI.en;
+      const getSkill = (id = state.skill) => SKILLS.find((s) => s.id === id) || SKILLS[0];
+      const sLoc = (sk = getSkill()) => sk.loc[state.lang] || sk.loc.en;
+      const starCount = () => Object.keys(state.stars).filter((k) => state.stars[k]).length;
+
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove('show'), 2500);
+      }
+
+      function copyText(str) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(str).then(() => toast(t().copied)).catch(() => fbCopy(str));
+          } else fbCopy(str);
+        } catch (e) { fbCopy(str); }
+      }
+      function fbCopy(str) {
+        const ta = document.createElement('textarea');
+        ta.value = str; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        ta.remove(); toast(t().copied);
+      }
+
+      function launchConfetti() {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const cols = ['#FACC15', '#2563EB', '#059669', '#EA580C', '#7C3AED', '#DB2777', '#0D9488'];
+        for (let i = 0; i < 34; i++) {
+          const d = document.createElement('div');
+          d.className = 'confetti-piece';
+          d.style.left = Math.random() * 100 + 'vw';
+          d.style.background = cols[i % cols.length];
+          d.style.animationDuration = (1.5 + Math.random() * 1.4) + 's';
+          document.body.appendChild(d);
+          setTimeout(() => d.remove(), 3200);
+        }
+      }
+
+      function speak(text) {
+        if (!state.voice || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = state.lang === 'si' ? 'si-LK' : state.lang;
+          u.rate = state.speed === 0.5 ? 0.8 : state.speed === 1.5 ? 1.15 : 0.95;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      window.setFontSize = (px) => {
+        state.fontSize = px;
+        document.documentElement.style.setProperty('--base-font', px + 'px');
+        document.getElementById('fsSmall').classList.toggle('active', px === 15);
+        document.getElementById('fsMed').classList.toggle('active', px === 16);
+        document.getElementById('fsLarge').classList.toggle('active', px === 19);
+        saveState();
+      };
+      window.setTheme = (th) => {
+        state.theme = th;
+        document.documentElement.setAttribute('data-theme', th);
+        document.getElementById('thBright').classList.toggle('active', th === 'bright');
+        document.getElementById('thPaper').classList.toggle('active', th === 'paper');
+        document.getElementById('thDark').classList.toggle('active', th === 'dark');
+        saveState();
+      };
+
+      window.toggleLangMenu = () => {
+        const dd = document.getElementById('langDropdown');
+        const open = dd.classList.toggle('open');
+        document.getElementById('langMenuBtn').setAttribute('aria-expanded', String(open));
+      };
+      document.addEventListener('click', (e) => {
+        const wrap = document.getElementById('langWrap');
+        if (wrap && !wrap.contains(e.target)) document.getElementById('langDropdown').classList.remove('open');
+      });
+      window.setLang = (code) => {
+        state.lang = code;
+        const meta = LANGUAGES.find((l) => l.code === code) || LANGUAGES[0];
+        document.documentElement.lang = code;
+        document.documentElement.dir = meta.dir;
+        document.getElementById('langDropdown').classList.remove('open');
+        saveState();
+        renderAll();
+      };
+
+      window.showBasic = (id) => {
+        const item = BASICS_5.find((b) => b.id === id);
+        if (!item) return;
+        const el = document.getElementById('basicFeedback');
+        el.textContent = '💡 ' + (item.desc[state.lang] || item.desc.en);
+        el.classList.add('show');
+      };
+      window.setPersona = (p) => { state.persona = p; saveState(); renderPersonas(); renderAnalogy(); };
+      window.selectSkill = (id) => {
+        state.skill = id; state.lessonIdx = 0; state.scene = 0; state.dictIdx = 0;
+        saveState(); renderAll();
+      };
+      window.nextSkill = () => {
+        const idx = SKILLS.findIndex((s) => s.id === state.skill);
+        selectSkill(SKILLS[(idx + 1) % SKILLS.length].id);
+        document.getElementById('labPanel').scrollIntoView({ behavior: 'smooth' });
+      };
+      window.pickLesson = (i) => { state.lessonIdx = i; renderLessons(); };
+      window.pickDict = (i) => { state.dictIdx = i; renderAnalogy(); };
+
+      function renderChrome() {
+        const T = t(); const sk = getSkill();
+        document.documentElement.style.setProperty('--accent', sk.color);
+        document.documentElement.style.setProperty('--accent-soft', sk.soft);
+        document.getElementById('uiBrandSub').textContent = T.brandSub;
+        document.getElementById('uiStarPill').textContent = `⭐ ${starCount()} / 6`;
+        document.getElementById('uiCheatBtn').textContent = T.cheatBtn;
+        document.getElementById('uiHeroBadges').innerHTML = T.heroBadges.map((b) => `<span class="badge">${b}</span>`).join('');
+        document.getElementById('uiHeroTitle').textContent = T.heroTitle;
+        document.getElementById('uiHeroSub').textContent = T.heroSub;
+        document.getElementById('uiCtaStart').textContent = T.ctaStart;
+        document.getElementById('uiCtaCert').textContent = T.ctaCert;
+        document.getElementById('uiBasicsTitle').textContent = T.basicsTitle;
+        document.getElementById('uiPersonaLabel').textContent = T.personaLabel;
+        document.getElementById('uiPartA').textContent = T.partA;
+        document.getElementById('uiPartB').textContent = T.partB;
+        document.getElementById('uiPartC').textContent = T.partC;
+        document.getElementById('uiPartD').textContent = T.partD;
+        document.getElementById('uiPartE').textContent = T.partE;
+        document.getElementById('uiPartF').textContent = T.partF;
+        document.getElementById('uiThinkLabel').textContent = T.thinkLabel;
+        document.getElementById('uiForYouLabel').textContent = T.forYouLabel;
+        document.getElementById('uiDictLabel').textContent = T.dictLabel;
+        document.getElementById('uiLessonTitle').textContent = T.lessonTitle;
+        document.getElementById('uiLabTitle').textContent = `${sk.emoji} ${sLoc(sk).name} — ${T.labTitle}`;
+        document.getElementById('uiLabSub').textContent = T.labSub;
+        document.getElementById('uiPlayerTitle').textContent = T.playerTitle;
+        document.getElementById('lblDo').textContent = T.lblDo;
+        document.getElementById('lblHappens').textContent = T.lblHappens;
+        document.getElementById('lblHelps').textContent = T.lblHelps;
+        document.getElementById('uiCopyTitle').textContent = T.copyTitle;
+        document.getElementById('uiQuizTitle').textContent = T.quizTitle;
+        document.getElementById('uiQuizSub').textContent = T.quizSub;
+        document.getElementById('uiRetryQuizBtn').textContent = T.retry;
+        document.getElementById('uiNextSkillBtn').textContent = T.nextSkill;
+        document.getElementById('uiQaEyebrow').textContent = T.qaEyebrow;
+        document.getElementById('uiQaTitle').textContent = T.qaTitle;
+        document.getElementById('uiQaSub').textContent = T.qaSub;
+        document.getElementById('qaSearchInput').placeholder = T.qaPlaceholder;
+        document.getElementById('uiFooterText').textContent = T.footer;
+        document.getElementById('uiDownloadBtn').textContent = T.dlBtn;
+        document.getElementById('uiResetAllBtn').textContent = T.resetAll;
+        document.getElementById('uiCheatModalTitle').textContent = T.cheatModalTitle;
+        document.getElementById('uiCertModalTitle').textContent = T.certModalTitle;
+        document.getElementById('uiCertHeading').textContent = T.certHeading;
+        document.getElementById('uiCertPresented').textContent = T.certPresented;
+
+        document.getElementById('langDropdown').innerHTML = LANGUAGES.map((l) => `
+          <button type="button" class="lang-opt ${l.code === state.lang ? 'active' : ''}" onclick="setLang('${l.code}')">
+            <span>${l.native}</span><small>${l.name}</small>
+          </button>`).join('');
+        ['en', 'si', 'ja'].forEach((c) => document.getElementById('lp-' + c).classList.toggle('active', state.lang === c));
+      }
+
+      function renderBasics() {
+        document.getElementById('basicsGrid').innerHTML = BASICS_5.map((b) => `
+          <button type="button" class="basic-btn" onclick="showBasic('${b.id}')">${b.icon}<span>${b.label[state.lang] || b.label.en}</span></button>
+        `).join('');
+      }
+      function renderPersonas() {
+        const P = t().personas;
+        document.getElementById('personaPills').innerHTML = Object.keys(P).map((k) => `
+          <button type="button" class="persona-pill ${state.persona === k ? 'active' : ''}" onclick="setPersona('${k}')">${P[k]}</button>
+        `).join('');
+      }
+      function renderSkillTabs() {
+        document.getElementById('skillsGrid').innerHTML = SKILLS.map((sk) => {
+          const active = sk.id === state.skill; const loc = sLoc(sk);
+          return `<button type="button" class="skill-tab ${active ? 'active' : ''}" style="${active ? `background:${sk.color};` : ''}" onclick="selectSkill('${sk.id}')">
+            <div style="display:flex;align-items:center;gap:6px;"><span class="s-emoji">${sk.emoji}</span>${sk.core ? '<span class="office-tag">Office</span>' : ''}</div>
+            <span class="s-name">${loc.name}</span>
+            <span class="s-sub">${loc.sub}</span>
+            ${state.stars[sk.id] ? '<span class="s-check">★</span>' : ''}
+          </button>`;
+        }).join('');
+      }
+      function renderAnalogy() {
+        const sk = getSkill(); const loc = sLoc(sk);
+        document.getElementById('uiAnalogyHeader').textContent = `${sk.emoji} ${loc.name} — ${loc.sub}`;
+        document.getElementById('uiAnalogyText').textContent = loc.analogy;
+        document.getElementById('uiPersonaExample').textContent = loc.personas[state.persona] || loc.personas.all;
+        document.getElementById('dictRow').innerHTML = loc.dict.map((d, i) => `
+          <button type="button" class="dict-chip ${i === state.dictIdx ? 'active' : ''}" onclick="pickDict(${i})">${d[0]}</button>
+        `).join('');
+        document.getElementById('dictMeaning').textContent = `${loc.dict[state.dictIdx][0]}: ${loc.dict[state.dictIdx][1]}`;
+      }
+      function renderLessons() {
+        const ls = getSkill().lessons;
+        document.getElementById('lessonBar').innerHTML = ls.map((l, i) => `
+          <button type="button" class="lesson-pill ${i === state.lessonIdx ? 'active' : ''}" onclick="pickLesson(${i})">
+            <small>Lesson ${i + 1} / 3</small><span>${l.title}</span>
+          </button>`).join('');
+        const cur = ls[state.lessonIdx];
+        document.getElementById('taskStrip').innerHTML = `<strong style="font-size:0.8rem;">Checklist:</strong> ` +
+          cur.tasks.map((tk) => `<span class="task-item ${state.wordDone[tk] ? 'done' : ''}" onclick="toggleTask(${JSON.stringify(tk)})" style="cursor:pointer;">${state.wordDone[tk] ? '✔' : '○'} ${tk}</span>`).join('');
+      }
+      window.toggleTask = (tk) => { state.wordDone[tk] = !state.wordDone[tk]; renderLessons(); };
+
+      /* =====================================================================
+         REAL-LOOKING SIMPLIFIED INTERACTIVE LABS (WORD / EXCEL / PPT / ETC.)
+         ===================================================================== */
+      function renderLab() {
+        const sk = getSkill(); const mount = document.getElementById('labMount');
+        if (sk.id === 'word') {
+          mount.innerHTML = `<div class="lab-frame">
+            <div class="lab-ribbon">
+              <button type="button" class="tool-chip" onclick="wordCmd('bold')"><strong>B</strong> Bold</button>
+              <button type="button" class="tool-chip" onclick="wordCmd('italic')"><em>I</em> Italic</button>
+              <button type="button" class="tool-chip" onclick="wordCmd('underline')"><u>U</u> Underline</button>
+              <button type="button" class="tool-chip" onclick="wordCmd('justifyLeft')">Align L</button>
+              <button type="button" class="tool-chip" onclick="wordCmd('justifyCenter')">Center</button>
+              <button type="button" class="tool-chip" onclick="wordCmd('justifyRight')">Right</button>
+              <button type="button" class="tool-chip" onclick="wordCmd('insertUnorderedList')">• Bullets</button>
+              <button type="button" class="tool-chip" onclick="wordCmd('insertOrderedList')">1. List</button>
+              <button type="button" class="tool-chip" onclick="wordInsertTable()">+ Table</button>
+              <button type="button" class="tool-chip" onclick="wordCmd('undo')">↺ Undo</button>
+              <span style="display:inline-flex;gap:4px;align-items:center;">
+                ${['#0F172A','#2563EB','#DC2626','#059669'].map((c)=>`<button type="button" class="swatch" style="background:${c};" onclick="wordCmd('foreColor','${c}')"></button>`).join('')}
+              </span>
+            </div>
+            <div class="lab-ribbon" style="background:var(--bg-soft);">
+              <strong style="font-size:0.78rem;">Templates:</strong>
+              <button type="button" class="tool-chip" onclick="setWordTpl('blank')">Blank Page</button>
+              <button type="button" class="tool-chip" onclick="setWordTpl('letter')">Formal Letter</button>
+              <button type="button" class="tool-chip" onclick="setWordTpl('resume')">Simple Resume</button>
+              <button type="button" class="tool-chip" onclick="setWordTpl('homework')">Homework Sheet</button>
+              <button type="button" class="tool-chip" onclick="copyWordLab()">📋 Copy Text</button>
+              <button type="button" class="tool-chip" onclick="window.print()">🖨️ Print</button>
+            </div>
+            <div class="word-desk">
+              <div id="wordEditor" class="word-paper" contenteditable="true" oninput="updWordStats()">${state.wordHtml}</div>
+            </div>
+            <div class="word-status">
+              <span id="wordCountLabel">Words: 0 • Characters: 0</span>
+              <span>💡 Highlight any word, then tap Bold (B), Color, or Center!</span>
+            </div>
+          </div>`;
+          updWordStats();
+        } else if (sk.id === 'excel') {
+          const vals = state.xlRows.map((r) => Number(r[1]) || 0);
+          const sum = vals.reduce((a, b) => a + b, 0);
+          const avg = vals.length ? (sum / vals.length).toFixed(1) : 0;
+          const max = Math.max(...vals, 0);
+          const min = Math.min(...vals, 0);
+          const res = state.xlFormula === 'SUM' ? sum : state.xlFormula === 'AVERAGE' ? avg : state.xlFormula === 'MAX' ? max : state.xlFormula === 'MIN' ? min : vals.length;
+          const explain = {
+            SUM: `=SUM(B2:B${vals.length+1}) adds all ${vals.length} numbers together → ${res}`,
+            AVERAGE: `=AVERAGE(B2:B${vals.length+1}) finds the middle average score → ${res}`,
+            MAX: `=MAX(B2:B${vals.length+1}) finds the highest number → ${res}`,
+            MIN: `=MIN(B2:B${vals.length+1}) finds the lowest number → ${res}`,
+            COUNT: `=COUNT(B2:B${vals.length+1}) counts how many items you have → ${res}`
+          }[state.xlFormula];
+          const maxBar = Math.max(...vals, 1);
+          const activeCell = `${state.xlActive[1] === 0 ? 'A' : 'B'}${state.xlActive[0] + 2}`;
+
+          mount.innerHTML = `<div class="lab-frame">
+            <div class="lab-ribbon">
+              <strong style="font-size:0.78rem;">Presets:</strong>
+              <button type="button" class="tool-chip ${state.xlPreset==='budget'?'on':''}" onclick="loadXlPreset('budget')">🏠 Monthly Budget</button>
+              <button type="button" class="tool-chip ${state.xlPreset==='marks'?'on':''}" onclick="loadXlPreset('marks')">🎓 Class Marks</button>
+              <button type="button" class="tool-chip ${state.xlPreset==='grocery'?'on':''}" onclick="loadXlPreset('grocery')">🛒 Grocery List</button>
+              <button type="button" class="tool-chip" onclick="addXlRow()">+ Add Row</button>
+              <button type="button" class="tool-chip" onclick="sortXl(1)">Sort Low→High</button>
+              <button type="button" class="tool-chip" onclick="sortXl(-1)">Sort High→Low</button>
+              <button type="button" class="tool-chip" style="background:#DCFCE7;color:#14532D;" onclick="exportXlCsv()">⬇ Export Excel (.csv)</button>
+            </div>
+            <div class="excel-bar">
+              <span class="name-box">${activeCell}</span>
+              <span class="fx-bar">fx: =${state.xlFormula}(B2:B${vals.length+1})</span>
+              ${['SUM','AVERAGE','MAX','MIN','COUNT'].map((f)=>`<button type="button" class="tool-chip mono ${state.xlFormula===f?'on':''}" onclick="setXlFormula('${f}')">=${f}</button>`).join('')}
+            </div>
+            <div class="explain-banner">💡 Plain-English Explainer: ${explain}</div>
+            <div class="excel-split">
+              <div style="overflow-x:auto;">
+                <table class="xl-table">
+                  <thead><tr><th style="width:36px;"></th><th class="${state.xlActive[1]===0?'hi':''}">A</th><th class="${state.xlActive[1]===1?'hi':''}">B</th></tr></thead>
+                  <tbody>
+                    <tr><th>1</th><th style="text-align:start;">Item</th><th style="text-align:start;">Value</th></tr>
+                    ${state.xlRows.map((r, i) => `<tr>
+                      <th class="${state.xlActive[0]===i?'hi':''}">${i+2}</th>
+                      <td class="xl-cell-wrap ${state.xlActive[0]===i&&state.xlActive[1]===0?'active':''}"><input class="xl-cell" type="text" value="${String(r[0]).replace(/"/g,'&quot;')}" onfocus="setXlActive(${i},0)" oninput="updXlCell(${i},0,this.value)" /></td>
+                      <td class="xl-cell-wrap src-glow ${state.xlActive[0]===i&&state.xlActive[1]===1?'active':''}"><input class="xl-cell" type="number" value="${r[1]}" onfocus="setXlActive(${i},1)" onchange="updXlCell(${i},1,this.value)" /></td>
+                    </tr>`).join('')}
+                    <tr><th>${vals.length+2}</th><td class="xl-cell-wrap result-row" style="padding:6px;">=${state.xlFormula} Result</td><td class="xl-cell-wrap result-row" style="padding:6px;font-size:1rem;">${res}</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="chart-card">
+                <div style="font-size:0.82rem;font-weight:800;margin-bottom:8px;">📈 Live Bar Chart (updates as you edit!)</div>
+                <svg viewBox="0 0 280 ${Math.max(150, state.xlRows.length*30+10)}" style="width:100%;height:auto;">
+                  ${state.xlRows.map((r, i) => {
+                    const v = Number(r[1]) || 0;
+                    const w = Math.max(4, Math.round((v / maxBar) * 145));
+                    const y = i * 30 + 10;
+                    return `<text x="2" y="${y+15}" font-size="11" font-weight="700" fill="#0F172A">${String(r[0]).slice(0,11)}</text>
+                      <rect x="92" y="${y+2}" width="${w}" height="18" rx="4" fill="#059669" />
+                      <text x="${98+w}" y="${y+15}" font-size="11" font-weight="800" fill="#0F172A">${v}</text>`;
+                  }).join('')}
+                </svg>
+              </div>
+            </div>
+          </div>`;
+        } else if (sk.id === 'powerpoint') {
+          const sl = state.slides[state.slideIdx];
+          const isLight = sl.theme === '#F5EBD8';
+          const fg = isLight ? '#0F172A' : '#FFFFFF';
+          mount.innerHTML = `<div class="lab-frame">
+            <div class="lab-ribbon">
+              <strong style="font-size:0.78rem;">Layout:</strong>
+              ${[['cover','Title Cover'],['points','Title + 3 Points'],['highlight','Big Highlight']].map(([k,l])=>`<button type="button" class="tool-chip ${sl.layout===k?'on':''}" onclick="setSlideProp('layout','${k}')">${l}</button>`).join('')}
+              <strong style="font-size:0.78rem;margin-inline-start:6px;">Theme:</strong>
+              ${[['#2563EB','Ocean'],['#EA580C','Coral'],['#059669','Forest'],['#7C3AED','Royal'],['#F5EBD8','Paper']].map(([c,n])=>`<button type="button" class="swatch" title="${n}" style="background:${c};" onclick="setSlideProp('theme','${c}')"></button>`).join('')}
+              <strong style="font-size:0.78rem;margin-inline-start:6px;">Icon:</strong>
+              ${['🎯','📈','💡','✅','🌍'].map((ic)=>`<button type="button" class="tool-chip" onclick="setSlideProp('icon','${ic}')">${ic}</button>`).join('')}
+              <button type="button" class="ctrl-btn primary" style="margin-inline-start:auto;" onclick="openSlideshow()">▶ Start Slideshow (F5)</button>
+            </div>
+            <div class="ppt-split">
+              <div class="ppt-rail">
+                ${state.slides.map((s, i)=>`<button type="button" class="thumb-card ${i===state.slideIdx?'active':''}" onclick="pickSlide(${i})">${i+1}. ${s.icon} ${s.title.slice(0,16)}</button>`).join('')}
+                <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;">
+                  <button type="button" class="tool-chip" onclick="addSlide()">+ Add</button>
+                  <button type="button" class="tool-chip" onclick="moveSlide(-1)">▲</button>
+                  <button type="button" class="tool-chip" onclick="moveSlide(1)">▼</button>
+                  <button type="button" class="tool-chip" onclick="delSlide()">🗑</button>
+                </div>
+              </div>
+              <div class="slide-canvas" style="background:${sl.theme};color:${fg};text-align:${sl.layout==='cover'?'center':'start'};">
+                <div style="font-size:2rem;">${sl.icon}</div>
+                <input class="slide-input ${isLight?'light-bg':''}" style="font-size:1.5rem;" value="${sl.title.replace(/"/g,'&quot;')}" oninput="setSlideProp('title',this.value,false)" />
+                <input class="slide-input ${isLight?'light-bg':''}" style="font-size:0.95rem;" value="${sl.sub.replace(/"/g,'&quot;')}" oninput="setSlideProp('sub',this.value,false)" />
+                ${sl.layout!=='cover' ? `<div style="display:grid;gap:6px;margin-top:4px;">
+                  <input class="slide-input ${isLight?'light-bg':''}" value="${sl.b1.replace(/"/g,'&quot;')}" oninput="setSlideProp('b1',this.value,false)" />
+                  <input class="slide-input ${isLight?'light-bg':''}" value="${sl.b2.replace(/"/g,'&quot;')}" oninput="setSlideProp('b2',this.value,false)" />
+                  <input class="slide-input ${isLight?'light-bg':''}" value="${sl.b3.replace(/"/g,'&quot;')}" oninput="setSlideProp('b3',this.value,false)" />
+                </div>` : ''}
+                <div style="font-size:0.74rem;opacity:0.85;">Speaker Hint: ${sl.note}</div>
+              </div>
+            </div>
+          </div>`;
+        } else if (sk.id === 'python') {
+          const p = state.pyPreset;
+          let code = `name = "${state.pyIn1 || 'Maya'}"\nprint("Hello " + name + "!")`, out = `Hello ${state.pyIn1 || 'Maya'}!`, exp = 'Line 1 stores your name. Line 2 prints a friendly greeting.';
+          if (p === 'bill') { const n = Math.max(1, Number(state.pyIn2) || 1); code = `total = 60\npeople = ${n}\nprint("Each pays:", total / people)`; out = `Each pays: ${(60/n).toFixed(2)}`; exp = 'Stores total ($60) and people count, then divides them automatically.'; }
+          if (p === 'age') { const y = Number(state.pyIn2) || 2000; code = `birth_year = ${y}\nage = 2026 - birth_year\nprint("Approx age:", age)`; out = `Approx age: ${2026-y}`; exp = 'Subtracts birth year from 2026 to calculate approximate age.'; }
+          if (p === 'pw') { const len = (state.pyIn1||'').length; code = `pw = "${state.pyIn1||''}"\nprint("Length:", len(pw))\nif len(pw) >= 8:\n    print("Strong length!")`; out = `Length: ${len}` + (len>=8 ? '\nStrong length!' : '\nTip: try 8+ chars'); exp = 'len() counts characters, and "if" makes a smart decision.'; }
+          mount.innerHTML = `<div class="lab-frame" style="padding:14px;">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+              ${[['greet','Friendly Greeting'],['bill','Split a Bill'],['age','Age Calculator'],['pw','Password Length']].map(([k,l])=>`<button type="button" class="tool-chip ${p===k?'on':''}" onclick="setPy('${k}')">${l}</button>`).join('')}
+            </div>
+            <div class="two-col">
+              <div>
+                <input class="mini-input" style="margin-bottom:8px;" value="${p==='bill'||p==='age'?state.pyIn2:state.pyIn1}" oninput="updPy(this.value)" placeholder="Edit input..." />
+                <pre class="mono" style="background:#0F172A;color:#38BDF8;padding:12px;border-radius:12px;font-size:0.9rem;overflow-x:auto;">${code}</pre>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;justify-content:center;">
+                <pre class="mono" style="background:#DCFCE7;color:#14532D;border:2px solid #15803D;padding:12px;border-radius:12px;font-weight:800;">▶ Output:\n${out}</pre>
+                <div style="padding:10px;border-radius:12px;background:#FEF9C3;color:#0F172A;border:2px solid #0F172A;font-size:0.84rem;font-weight:700;">💡 ${exp}</div>
+              </div>
+            </div>
+          </div>`;
+        } else if (sk.id === 'safety') {
+          const pw = state.safePw; let sc = 0;
+          if (pw.length >= 8) sc++; if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) sc++; if (/[0-9]/.test(pw)) sc++; if (/[^A-Za-z0-9]/.test(pw)) sc++;
+          const traps = [
+            { id: 't1', text: 'SMS: "Package held! Pay $1 at post-free-99.xyz now!"', scam: true, why: 'Weird .xyz link + urgent fee = classic scam!' },
+            { id: 't2', text: 'Bank: "Send your 6-digit OTP code to unlock account."', scam: true, why: 'Real banks NEVER ask for your SMS OTP code.' },
+            { id: 't3', text: 'School Portal: "https://student.school.edu — check grades"', scam: false, why: 'Official https:// .edu domain with no urgent threat.' },
+            { id: 't4', text: 'Popup: "YOU WON A FREE PHONE! Enter PIN!"', scam: true, why: 'Too-good-to-be-true prize asking for your PIN.' }
+          ];
+          mount.innerHTML = `<div class="lab-frame" style="padding:14px;">
+            <strong style="font-size:0.86rem;">1. Offline Password Strength Checker (never leaves your device):</strong>
+            <input class="mini-input" style="margin:6px 0;" type="text" value="${pw.replace(/"/g,'&quot;')}" oninput="updSafePw(this.value)" placeholder="Try typing: Blue!Coffee#2026" />
+            <div class="bar-track"><div style="height:100%;width:${sc*25}%;background:${sc<=1?'#DC2626':sc===2?'#F59E0B':'#16A34A'};transition:width 0.2s;"></div></div>
+            <div style="font-size:0.82rem;font-weight:800;margin:4px 0 12px;">${pw.length===0?'Tip: Use 8+ letters, numbers & symbols.':sc<=1?'Weak ❌':sc===2?'Okay ⚠️':'Strong ✅'}</div>
+            <strong style="font-size:0.86rem;">2. Real or Scam? Tap your answer:</strong>
+            <div class="two-col" style="margin-top:8px;">
+              ${traps.map((tr) => {
+                const a = state.scamAns[tr.id];
+                return `<div style="padding:12px;border-radius:12px;border:2px solid var(--border);background:var(--card);">
+                  <div style="font-size:0.84rem;font-weight:800;margin-bottom:8px;">${tr.text}</div>
+                  <div style="display:flex;gap:6px;">
+                    <button type="button" class="tool-chip" onclick="pickTrap('${tr.id}',true)">🚩 Scam!</button>
+                    <button type="button" class="tool-chip" onclick="pickTrap('${tr.id}',false)">✅ Looks Safe</button>
+                  </div>
+                  ${a!==undefined ? `<div style="margin-top:6px;font-size:0.78rem;font-weight:800;color:${a===tr.scam?'var(--success)':'var(--danger)'};">${a===tr.scam?'✔ Correct! ':'💡 Tip: '}${tr.why}</div>` : ''}
+                </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+        } else {
+          const prompt = state.aiMode === 'weak' ? 'help me' : `Act as a friendly teacher for ${state.aiTopic}. ${state.aiGoal} using ${state.aiFmt}.`;
+          mount.innerHTML = `<div class="lab-frame" style="padding:14px;">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+              <button type="button" class="tool-chip ${state.aiMode==='weak'?'on':''}" onclick="setAiMode('weak')">Weak Prompt</button>
+              <button type="button" class="tool-chip ${state.aiMode==='smart'?'on':''}" onclick="setAiMode('smart')">Smart Prompt</button>
+              <button type="button" class="tool-chip" onclick="copyText(${JSON.stringify(prompt)})">📋 Copy Prompt</button>
+            </div>
+            <div class="two-col" style="margin-bottom:10px;">
+              <input class="mini-input" value="${state.aiGoal.replace(/"/g,'&quot;')}" oninput="state_ai('aiGoal',this.value)" placeholder="Goal (e.g. Explain Wi-Fi)" />
+              <input class="mini-input" value="${state.aiTopic.replace(/"/g,'&quot;')}" oninput="state_ai('aiTopic',this.value)" placeholder="Audience (e.g. beginner)" />
+            </div>
+            <div style="padding:12px;border-radius:12px;border:2px solid #DB2777;background:#FDF2F8;color:#0F172A;font-size:0.9rem;font-weight:800;margin-bottom:8px;">"${prompt}"</div>
+            <div style="padding:10px;border-radius:12px;background:#FEE2E2;color:#991B1B;border:2px solid #B91C1C;font-size:0.84rem;font-weight:800;">🛡️ Golden Safety Rule: Never share passwords, bank numbers, or private IDs with AI — and always fact-check important answers!</div>
+          </div>`;
+        }
+      }
+
+      // Word Lab Actions
+      window.wordCmd = (cmd, val = null) => {
+        const ed = document.getElementById('wordEditor');
+        if (ed) ed.focus();
+        try { document.execCommand(cmd, false, val); } catch (e) {}
+        if (ed) state.wordHtml = ed.innerHTML;
+        updWordStats();
+      };
+      window.wordInsertTable = () => {
+        const tbl = '<table style="width:100%;border-collapse:collapse;margin:8px 0;"><tr><th style="border:1px solid #0F172A;padding:6px;background:#F1F5F9;">Item</th><th style="border:1px solid #0F172A;padding:6px;background:#F1F5F9;">Notes</th></tr><tr><td style="border:1px solid #0F172A;padding:6px;">Row 1</td><td style="border:1px solid #0F172A;padding:6px;">Edit me</td></tr></table>';
+        wordCmd('insertHTML', tbl);
+      };
+      window.setWordTpl = (k) => { state.wordHtml = WORD_TPLS[k]; renderLab(); };
+      window.updWordStats = () => {
+        const ed = document.getElementById('wordEditor');
+        const lbl = document.getElementById('wordCountLabel');
+        if (!ed || !lbl) return;
+        state.wordHtml = ed.innerHTML;
+        const txt = (ed.innerText || '').trim();
+        const words = txt ? txt.split(/\s+/).length : 0;
+        lbl.textContent = `Words: ${words} • Characters: ${txt.length}`;
+      };
+      window.copyWordLab = () => {
+        const ed = document.getElementById('wordEditor');
+        copyText(ed ? ed.innerText : '');
+      };
+
+      // Excel Lab Actions
+      window.loadXlPreset = (k) => { state.xlPreset = k; state.xlRows = JSON.parse(JSON.stringify(EXCEL_PRESETS[k].rows)); renderLab(); };
+      window.setXlActive = (r, c) => { state.xlActive = [r, c]; };
+      window.updXlCell = (r, c, v) => { state.xlRows[r][c] = c === 1 ? (Number(v) || 0) : v; renderLab(); };
+      window.setXlFormula = (f) => { state.xlFormula = f; renderLab(); };
+      window.addXlRow = () => { state.xlRows.push(['New Item', 10]); renderLab(); };
+      window.sortXl = (dir) => { state.xlRows.sort((a, b) => (Number(a[1]) - Number(b[1])) * dir); renderLab(); };
+      window.exportXlCsv = () => {
+        const lines = [['Item', 'Value']].concat(state.xlRows.map((r) => [String(r[0]).replace(/"/g, '""'), r[1]]));
+        const csv = '\uFEFF' + lines.map((l) => `"${l[0]}",${l[1]}`).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = `bytebuddy-${state.xlPreset}.csv`;
+        document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 200);
+        toast('⬇ Exported Excel .csv file!');
+      };
+
+      // PowerPoint Lab Actions
+      window.pickSlide = (i) => { state.slideIdx = i; renderLab(); };
+      window.setSlideProp = (k, v, rerender = true) => { state.slides[state.slideIdx][k] = v; if (rerender) renderLab(); };
+      window.addSlide = () => { state.slides.push({ layout: 'points', title: 'New Slide', sub: 'Subtitle', b1: 'Point 1', b2: 'Point 2', b3: 'Point 3', icon: '💡', theme: '#2563EB', note: 'Add your speaker note.' }); state.slideIdx = state.slides.length - 1; renderLab(); };
+      window.moveSlide = (d) => {
+        const i = state.slideIdx, j = i + d;
+        if (j < 0 || j >= state.slides.length) return;
+        const tmp = state.slides[i]; state.slides[i] = state.slides[j]; state.slides[j] = tmp; state.slideIdx = j; renderLab();
+      };
+      window.delSlide = () => { if (state.slides.length > 1) { state.slides.splice(state.slideIdx, 1); state.slideIdx = Math.max(0, state.slideIdx - 1); renderLab(); } };
+      window.openSlideshow = () => { state.showIdx = state.slideIdx; renderSlideshow(); document.getElementById('slideshowOverlay').classList.add('open'); };
+      window.closeSlideshow = () => document.getElementById('slideshowOverlay').classList.remove('open');
+      window.stepSlideshow = (d) => { state.showIdx = (state.showIdx + d + state.slides.length) % state.slides.length; renderSlideshow(); };
+      function renderSlideshow() {
+        const s = state.slides[state.showIdx]; const isLight = s.theme === '#F5EBD8';
+        document.getElementById('showCounter').textContent = `Slide ${state.showIdx + 1} / ${state.slides.length}`;
+        document.getElementById('showNote').textContent = `Speaker Hint: ${s.note}`;
+        const st = document.getElementById('showStage');
+        st.style.background = s.theme; st.style.color = isLight ? '#0F172A' : '#FFFFFF';
+        st.style.textAlign = s.layout === 'cover' ? 'center' : 'start';
+        st.innerHTML = `<div style="font-size:3rem;">${s.icon}</div><h2 style="font-size:2.4rem;font-weight:800;">${s.title}</h2><p style="font-size:1.25rem;opacity:0.9;">${s.sub}</p>${s.layout!=='cover'?`<div style="font-size:1.2rem;font-weight:700;display:grid;gap:8px;margin-top:8px;"><div>• ${s.b1}</div><div>• ${s.b2}</div><div>• ${s.b3}</div></div>`:''}`;
+      }
+
+      // Python, Safety & AI Actions
+      window.setPy = (p) => { state.pyPreset = p; renderLab(); };
+      window.updPy = (v) => { if (state.pyPreset === 'bill' || state.pyPreset === 'age') state.pyIn2 = v; else state.pyIn1 = v; renderLab(); };
+      window.updSafePw = (v) => { state.safePw = v; renderLab(); };
+      window.pickTrap = (id, v) => { state.scamAns[id] = v; renderLab(); };
+      window.setAiMode = (m) => { state.aiMode = m; renderLab(); };
+      window.state_ai = (k, v) => { state[k] = v; renderLab(); };
+
+      /* =====================================================================
+         CINEMA PLAYER
+         ===================================================================== */
+      function buildSceneHtml(sk, i, T) {
+        const pill = `<span class="state-pill ${i === 0 ? 'state-before' : 'state-after'}">${i === 0 ? '⏳ ' + T.before : '✅ ' + T.after}</span>`;
+        if (sk.id === 'word') return `<div class="app-ribbon"><span class="app-tool ${i===0?'focus-ring':'focus-dim'}">📄 Blank</span><span class="app-tool ${i===1?'focus-ring':'focus-dim'}"><strong>B</strong> Bold</span><span class="app-tool ${i===2?'focus-ring':'focus-dim'}">• Bullets</span><span class="app-tool ${i===3?'focus-ring':'focus-dim'}">💾 Save</span>${pill}</div><div class="app-workspace"><div style="font-size:${i>=1?'1.6rem':'1.15rem'};font-weight:${i>=1?'800':'500'};">My Daily Letter</div><div>${i>=2?'• Point One<br/>• Point Two':'Point One<br/>Point Two'}</div></div>`;
+        if (sk.id === 'excel') return `<div class="app-ribbon"><span class="mono app-tool ${i===2?'focus-ring':''}">fx: ${i>=2?'=SUM(B2:B4)':'B2:B4'}</span>${pill}</div><div class="app-workspace"><table style="width:100%;border-collapse:collapse;"><tr><th style="border:2px solid #0F172A;padding:7px;">Item</th><th style="border:2px solid #0F172A;padding:7px;">Value</th></tr><tr><td style="border:2px solid #94A3B8;padding:7px;">Food</td><td style="border:2px solid #94A3B8;padding:7px;">12</td></tr><tr><td style="border:2px solid #94A3B8;padding:7px;">Bus</td><td style="border:2px solid #94A3B8;padding:7px;">8</td></tr><tr><td style="border:2px solid #94A3B8;padding:7px;">Books</td><td style="border:2px solid #94A3B8;padding:7px;">15</td></tr><tr class="${i===1||i===3?'focus-ring':''}"><td style="border:2px solid #0F172A;padding:7px;font-weight:800;">TOTAL</td><td style="border:2px solid #0F172A;padding:7px;font-weight:800;">${i===3?'35':(i===2?'=SUM(...)':'?')}</td></tr></table></div>`;
+        if (sk.id === 'powerpoint') return `<div class="app-ribbon"><span class="app-tool ${i===1?'focus-ring':'focus-dim'}">+ Slide</span><span class="app-tool ${i===2?'focus-ring':'focus-dim'}">🎨 Theme</span><span class="app-tool ${i===3?'focus-ring':'focus-dim'}">▶ F5</span>${pill}</div><div class="app-workspace"><div class="${i===0?'focus-ring':''}" style="border:3px solid #0F172A;border-radius:14px;padding:24px;background:${i>=2?'#EA580C':'#F1F5F9'};color:${i>=2?'#FFF':'#0F172A'};text-align:center;font-weight:800;font-size:1.5rem;">My Presentation ${i===3?'(Slideshow ON!)':''}</div></div>`;
+        if (sk.id === 'python') return `<div class="app-ribbon"><span class="mono app-tool">hello.py</span><span class="app-tool ${i===2?'focus-ring':''}">▶ Run</span>${pill}</div><div class="app-workspace"><pre class="mono" style="background:#0F172A;color:#38BDF8;padding:12px;border-radius:12px;">name = "Maya"\nprint("Hello " + name)</pre><div class="mono ${i===3?'focus-ring':''}" style="padding:10px;border-radius:10px;background:#DCFCE7;font-weight:800;">${i===3?'▶ Hello Maya!':'▶ Ready'}</div></div>`;
+        if (sk.id === 'safety') return `<div class="app-ribbon"><span class="mono app-tool ${i===0?'focus-ring':''}">🔒 https://official.edu</span>${pill}</div><div class="app-workspace"><div class="focus-ring" style="padding:14px;border-radius:12px;font-weight:800;">${i===0?'✔ Padlock = Safer Connection':i===1?'🚩 Fake link: bank-99.xyz!':i===2?'✅ Strong Passphrase':'🛡️ 2FA: ON'}</div></div>`;
+        return `<div class="app-ribbon"><span class="app-tool">✨ AI Helper</span>${pill}</div><div class="app-workspace"><div class="focus-ring" style="padding:14px;border-radius:12px;font-weight:800;">${i===0?'❌ Weak: "help me"':i===1?'✨ Clear: Goal + Audience + Format':i===2?'• 3 Simple Bullet Points':'⚠️ Verify Facts & No Passwords!'}</div></div>`;
+      }
+      function renderPlayer() {
+        const T = t(); const sk = getSkill(); const loc = sLoc(sk); const i = state.scene; const sc = loc.scenes[i];
+        document.getElementById('uiWinTitle').textContent = loc.win;
+        document.getElementById('uiStepCounter').textContent = `PART ${i + 1} / 4`;
+        document.getElementById('btnExpand').textContent = T.expand;
+        document.getElementById('uiStepBadge').textContent = `Step ${i + 1} of 4`;
+        document.getElementById('ccDo').textContent = sc[0];
+        document.getElementById('ccHappens').textContent = sc[1];
+        document.getElementById('ccHelps').textContent = sc[2];
+        document.getElementById('btnPrev').textContent = T.prev;
+        document.getElementById('btnNext').textContent = T.next;
+        document.getElementById('btnPlay').textContent = state.playing ? `⏸ ${T.pause}` : `↻ ${T.play}`;
+        document.getElementById('btnRestart').textContent = T.restart;
+        document.getElementById('btnVoice').textContent = state.voice ? T.voiceOn : T.voice;
+        document.getElementById('btnVoice').classList.toggle('voice-on', state.voice);
+        document.getElementById('spd05').classList.toggle('active-opt', state.speed === 0.5);
+        document.getElementById('spd1').classList.toggle('active-opt', state.speed === 1);
+        document.getElementById('spd15').classList.toggle('active-opt', state.speed === 1.5);
+        const kc = sk.keycaps[i]; const hud = document.getElementById('keycapHud');
+        if (kc) { document.getElementById('keycapText').textContent = kc; hud.classList.add('show'); } else hud.classList.remove('show');
+        document.getElementById('guideCursor').style.left = sk.cursor[i].x;
+        document.getElementById('guideCursor').style.top = sk.cursor[i].y;
+        document.getElementById('cursorLabel').textContent = loc.tags[i];
+        document.getElementById('appWindow').innerHTML = buildSceneHtml(sk, i, T);
+        document.getElementById('chapterBar').innerHTML = loc.chapters.map((c, idx) => `<button type="button" class="chapter-btn ${idx===i?'active':''}" onclick="jumpScene(${idx})">${c}</button>`).join('');
+      }
+      window.jumpScene = (i) => { state.scene = i; renderPlayer(); speak(sLoc().scenes[i][0]); };
+      window.prevScene = () => jumpScene((state.scene + 3) % 4);
+      window.nextScene = () => jumpScene((state.scene + 1) % 4);
+      window.togglePlay = () => { state.playing = !state.playing; renderPlayer(); };
+      window.restartDemo = () => { state.scene = 0; state.playing = true; renderPlayer(); restartTimer(); };
+      window.setSpeed = (s) => { state.speed = s; renderPlayer(); restartTimer(); };
+      window.toggleVoice = () => { state.voice = !state.voice; renderPlayer(); if (state.voice) speak(sLoc().scenes[state.scene][0]); else if ('speechSynthesis' in window) try { window.speechSynthesis.cancel(); } catch (e) {} };
+      function restartTimer() {
+        clearInterval(timer);
+        const ms = state.speed === 0.5 ? 6000 : state.speed === 1.5 ? 2500 : 4000;
+        timer = setInterval(() => { if (state.playing) { state.scene = (state.scene + 1) % 4; renderPlayer(); } }, ms);
+      }
+      window.openTheater = () => {
+        const m = document.getElementById('theaterMount');
+        m.appendChild(document.getElementById('cinemaShell'));
+        m.appendChild(document.getElementById('chapterBar'));
+        m.appendChild(document.querySelector('#playerMount .controls-row'));
+        document.getElementById('theaterTitle').textContent = `🎬 ${getSkill().emoji} ${sLoc().name}`;
+        document.getElementById('theaterOverlay').classList.add('open');
+      };
+      window.closeTheater = () => {
+        const m = document.getElementById('playerMount');
+        const sh = document.getElementById('cinemaShell');
+        const ch = document.getElementById('chapterBar');
+        const ct = document.querySelector('#theaterMount .controls-row');
+        if (sh) m.appendChild(sh); if (ch) m.appendChild(ch); if (ct) m.appendChild(ct);
+        document.getElementById('theaterOverlay').classList.remove('open');
+      };
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { closeTheater(); closeSlideshow(); closeCheatModal(); closeCertModal(); }
+        if (document.getElementById('slideshowOverlay').classList.contains('open')) {
+          if (e.key === 'ArrowRight') stepSlideshow(1);
+          if (e.key === 'ArrowLeft') stepSlideshow(-1);
+        }
+      });
+
+      function renderCopyCards() {
+        document.getElementById('skillCopyGrid').innerHTML = sLoc().cheats.map((c) => `
+          <div class="copy-card"><span>${c}</span></div>
+        `).join('');
+      }
+      const QA_CATS = [
+        { id: 'all', label: '🌍 All' },
+        { id: 'basics', label: '🖱️ Basics' },
+        { id: 'word', label: '📝 Word' },
+        { id: 'excel', label: '📊 Excel' },
+        { id: 'powerpoint', label: '🎨 PowerPoint' },
+        { id: 'python', label: '🐍 Python' },
+        { id: 'safety', label: '🛡️ Safety' },
+        { id: 'ai', label: '✨ AI' }
+      ];
+      window.updateQaSearch = (val) => {
+        state.qaSearch = val || '';
+        const clr = document.getElementById('qaClearBtn');
+        if (clr) clr.classList.toggle('show', state.qaSearch.length > 0);
+        renderQa();
+      };
+      window.clearQaSearch = () => {
+        state.qaSearch = '';
+        const inp = document.getElementById('qaSearchInput');
+        if (inp) inp.value = '';
+        const clr = document.getElementById('qaClearBtn');
+        if (clr) clr.classList.remove('show');
+        renderQa();
+      };
+      window.setQaCat = (cat) => {
+        state.qaCat = cat;
+        renderQa();
+      };
+      window.quickQaSearch = (term) => {
+        state.qaCat = 'all';
+        state.qaSearch = term;
+        const inp = document.getElementById('qaSearchInput');
+        if (inp) inp.value = term;
+        const clr = document.getElementById('qaClearBtn');
+        if (clr) clr.classList.add('show');
+        renderQa();
+      };
+      function renderQa() {
+        const q = (state.qaSearch || '').trim().toLowerCase();
+        const filtered = state.notes.filter((n) => {
+          if (!q) return true;
+          const hay = `${n.q} ${n.a} ${n.cat} ${n.kw || ''}`.toLowerCase();
+          return hay.includes(q);
+        });
+        const countEl = document.getElementById('qaCount');
+        if (countEl) countEl.textContent = `Showing ${filtered.length} of ${state.notes.length} questions`;
+        const gridEl = document.getElementById('stickyGrid');
+        if (!gridEl) return;
+        if (filtered.length === 0) {
+          gridEl.innerHTML = `<div class="qa-empty">
+            <p style="font-weight:800;margin-bottom:8px;">No matching questions found for "${q.replace(/</g, '&lt;')}"</p>
+            <p style="font-size:0.84rem;color:var(--muted);">Try searching for a word like Excel, Word, PowerPoint, password, save, or AI.</p>
+          </div>`;
+          return;
+        }
+        gridEl.innerHTML = filtered.map((n) => {
+          const catMeta = QA_CATS.find((c) => c.id === n.cat) || QA_CATS[0];
+          return `<article class="sticky" style="background:${n.color};"><span class="s-tag">${catMeta.label}</span><h4>${n.q}</h4><p>💡 ${n.a}</p></article>`;
+        }).join('');
+      }
+
+      window.openCheatModal = () => {
+        document.getElementById('masterCheatBody').innerHTML = SKILLS.map((sk) => `
+          <div class="copy-card" style="flex-direction:column;align-items:flex-start;">
+            <div style="font-weight:800;">${sk.emoji} ${sLoc(sk).name}</div>
+            <div style="font-size:0.8rem;">${sLoc(sk).cheats.join(' • ')}</div>
+          </div>`).join('');
+        document.getElementById('cheatModal').classList.add('open');
+      };
+      window.closeCheatModal = () => document.getElementById('cheatModal').classList.remove('open');
+
+      window.openCertModal = () => {
+        document.getElementById('certNameInput').value = state.studentName;
+        document.getElementById('certDisplayName').textContent = state.studentName || 'Learner';
+        document.getElementById('uiCertProgressLine').textContent = t().certProg(starCount());
+        document.getElementById('certBadges').innerHTML = SKILLS.map((sk) => `<span class="cert-badge ${state.stars[sk.id]?'earned':''}">${state.stars[sk.id]?'★ ':''}${sk.emoji} ${sLoc(sk).name}</span>`).join('');
+        document.getElementById('certModal').classList.add('open');
+      };
+      window.closeCertModal = () => document.getElementById('certModal').classList.remove('open');
+      window.updateCertName = (v) => { state.studentName = v; document.getElementById('certDisplayName').textContent = v || 'Learner'; saveState(); };
+
+      window.downloadSelfHtml = () => {
+        const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = 'bytebuddy-easy-computer-skills.html';
+        document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 200);
+      };
+      window.resetAll = () => { state.stars = {}; state.quizAns = {}; saveState(); renderAll(); toast('↺ Progress reset!'); };
+
+      function renderAll() {
+        renderChrome(); renderBasics(); renderPersonas(); renderSkillTabs();
+        renderAnalogy(); renderLessons(); renderLab(); renderPlayer();
+        renderCopyCards(); renderQuiz(); renderQa();
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        setFontSize(state.fontSize); setTheme(state.theme);
+        const meta = LANGUAGES.find((l) => l.code === state.lang) || LANGUAGES[0];
+        document.documentElement.lang = meta.code;
+        document.documentElement.dir = meta.dir;
+        renderAll(); restartTimer();
+      });
+    })();
+  </script>
+</body>
+</html>
